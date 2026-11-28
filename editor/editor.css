@@ -307,6 +307,10 @@ body.preview #canvasScroll {
     .workspace {
         padding: 6px;
     }
+    .canvas-container {
+    transform: scale(calc(100vw / 1100));
+    transform-origin: top center;
+    }
 }
 
 
