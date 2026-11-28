@@ -577,39 +577,61 @@ if (passwordForm) {
     });
 }
 
+
+
+
+
+
 // MOBILE PINCH TO ZOOM
 
 let lastDistance = 0;
 
 const canvasScroll = document.querySelector("#canvasScroll");
 
-canvasScroll.addEventListener("touchmove", function(e) {
+canvasScroll.addEventListener("touchstart", e => {
+    if (e.touches.length === 2) {
+        lastDistance = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+        );
+    }
+}, { passive: true });
+
+canvasScroll.addEventListener("touchmove", e => {
     if (e.touches.length !== 2) return;
 
     e.preventDefault();
 
-    const dx = e.touches[0].clientX - e.touches[1].clientX;
-    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    const distance = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+    );
 
-    const distance = Math.sqrt(dx * dx + dy * dy);
-
-    if (lastDistance) {
-        const zoom = canvas.getZoom() * (distance / lastDistance);
-
-        canvas.zoomToPoint(
-            new fabric.Point(
-                (e.touches[0].clientX + e.touches[1].clientX) / 2 -
-                canvas.upperCanvasEl.getBoundingClientRect().left,
-                (e.touches[0].clientY + e.touches[1].clientY) / 2 -
-                canvas.upperCanvasEl.getBoundingClientRect().top
-            ),
-            Math.min(Math.max(zoom, 0.2), 3)
-        );
+    if (!lastDistance) {
+        lastDistance = distance;
+        return;
     }
 
+    const change = distance / lastDistance;
+
+    // Ignore tiny finger movements
+    if (Math.abs(change - 1) < 0.005) return;
+
+    const rect = canvas.upperCanvasEl.getBoundingClientRect();
+
+    const center = new fabric.Point(
+        (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left,
+        (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top
+    );
+
+    const zoom = Math.min(3, Math.max(0.2, canvas.getZoom() * Math.pow(change, 0.8)));
+
+    canvas.zoomToPoint(center, zoom);
+
     lastDistance = distance;
+
 }, { passive: false });
 
-canvasScroll.addEventListener("touchend", function() {
-    lastDistance = 0;
+canvasScroll.addEventListener("touchend", e => {
+    if (e.touches.length < 2) lastDistance = 0;
 });
