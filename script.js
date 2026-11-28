@@ -137,7 +137,7 @@ form.addEventListener('submit', async function(event) {
     saveButton.disabled = true;
 
     try {
-        const response = await fetch('/api/events', {
+        const response = await fetch('https://oups-our-drama-2nd-edition.onrender.com/api/events', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
