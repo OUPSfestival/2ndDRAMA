@@ -282,42 +282,29 @@ body.preview #canvasScroll {
     margin-top: 10px;
 }
 
-/* MOBILE */
-@media (max-width: 700px) {
-    header {
-        padding: 0 8px;
-        gap: 8px;
-    }
 
-    #toolbar {
-        justify-content: flex-start;
-        overflow-x: auto;
-        gap: 5px;
-    }
 
-    #toolbar button {
-        padding: 8px 4px;
-    }
 
-    aside {
-        width: 110px;
-        padding: 12px 6px;
-    }
 
-    .workspace {
-        padding: 6px;
-    }
-    .canvas-container {
-    transform: scale(calc(100vw / 1100));
-    transform-origin: top center;
-    }
+
+
+
+
+#mobileEditorMessage {
+    display: none;
 }
+
+
+
+
+/* MOBILE MESSAGE */
 
 #mobileEditorMessage {
     display: none;
 }
 
 @media (max-width: 700px) {
+
     body:not(.preview) #mobileEditorMessage {
         display: flex;
         position: fixed;
@@ -331,26 +318,8 @@ body.preview #canvasScroll {
         text-align: center;
         padding: 30px;
     }
-}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* MOBILE — ORIGINAL DESKTOP, SQUEEZED */
-
-@media (max-width: 700px) {
+    /* HEADER */
 
     body {
         overflow: hidden;
@@ -367,6 +336,8 @@ body.preview #canvasScroll {
         letter-spacing: -1.5px;
         flex-shrink: 0;
     }
+
+    /* TOOLBAR */
 
     #toolbar {
         display: flex;
@@ -406,17 +377,20 @@ body.preview #canvasScroll {
         height: 25px;
     }
 
+    /* MAIN */
+
     main {
         height: calc(100dvh - 48px);
         display: flex;
     }
+
+    /* PROJECTS */
 
     aside {
         width: 85px;
         flex-shrink: 0;
         padding: 12px 5px;
         border-right: 1px solid #555;
-        border-bottom: 0;
     }
 
     aside label {
@@ -436,6 +410,8 @@ body.preview #canvasScroll {
         font-size: 10px;
         overflow-wrap: anywhere;
     }
+
+    /* WORKSPACE */
 
     .workspace {
         flex: 1;
@@ -458,6 +434,8 @@ body.preview #canvasScroll {
     #canvas {
         max-width: none;
     }
+
+    /* PREVIEW */
 
     body.preview header {
         height: 48px;
