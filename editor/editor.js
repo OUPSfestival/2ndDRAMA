@@ -340,8 +340,11 @@ document.querySelector("#colourButton").onclick = () => {
 document.querySelector("#colour").oninput = e => {
   const obj = canvas.getActiveObject();
   if (!obj) return;
-  obj.set(canvas.isDrawingMode ? "fill" : "fill", e.target.value);
-  if (obj.type === "i-text") obj.set("fill", e.target.value);
+  if (obj.type === "path" || obj.type === "line") {
+    obj.set("stroke", e.target.value);
+  } else {
+    obj.set("fill", e.target.value);
+  }
   canvas.freeDrawingBrush.color = e.target.value;
   canvas.renderAll();
   snapshot();
