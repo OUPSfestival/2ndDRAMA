@@ -313,6 +313,26 @@ body.preview #canvasScroll {
     }
 }
 
+#mobileEditorMessage {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    body:not(.preview) #mobileEditorMessage {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        background: #111;
+        color: white;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+        padding: 30px;
+    }
+}
+
 
 
 
