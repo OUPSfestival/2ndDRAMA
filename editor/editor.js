@@ -694,7 +694,7 @@ canvasScroll.addEventListener("touchmove", e => {
         if (Math.abs(change - 1) >= 0.005) {
             const zoom = Math.min(
                 111,
-                Math.max(0.111, canvas.getZoom() * Math.pow(change, 0.8))
+                Math.max(0.3, canvas.getZoom() * Math.pow(change, 0.8))
             );
 
             const zoomCenter = new fabric.Point(
