@@ -323,22 +323,27 @@ body.preview #canvasScroll {
 
 
 
+
+/* OUPS! MOBILE DARK MODE */
+
 @media (max-width: 700px) {
 
     body {
-        background: #E8E6DD;
-        color: #111;
+        background: #111;
+        color: #F2F0E9;
     }
+
+    /* HEADER */
 
     header {
         height: 65px;
         padding: 0 18px;
-        background: #E8E6DD;
-        border-bottom: 2px solid #111;
+        background: #111;
+        border-bottom: 2px solid #F2F0E9;
     }
 
     .logo {
-        color: #111;
+        color: #F2F0E9;
         font-size: 34px;
         letter-spacing: -3px;
     }
@@ -349,14 +354,16 @@ body.preview #canvasScroll {
         flex-direction: column;
     }
 
+    /* PROJECTS */
+
     aside {
         width: 100%;
         height: 60px;
         flex-shrink: 0;
         padding: 8px 12px;
         border: 0;
-        border-bottom: 2px solid #111;
-        background: #E8E6DD;
+        border-bottom: 1px solid #555;
+        background: #111;
     }
 
     aside label {
@@ -377,26 +384,28 @@ body.preview #canvasScroll {
 
     .project {
         padding: 10px 13px;
-        border: 1px solid #111;
-        color: #111;
+        border: 1px solid #777;
+        color: #F2F0E9;
         font-size: 11px;
         font-weight: bold;
     }
 
     .project.active {
-        background: #111;
-        color: #fff;
+        background: #F2F0E9;
+        color: #111;
     }
+
+    /* WORKSPACE */
 
     .workspace {
         flex: 1;
         min-height: 0;
         padding: 12px 8px;
-        background: #E8E6DD;
+        background: #242424;
     }
 
     .page-info {
-        color: #111;
+        color: #F2F0E9;
         font-size: 11px;
         font-weight: bold;
         padding: 5px 5px 12px;
@@ -406,9 +415,11 @@ body.preview #canvasScroll {
         overflow: auto;
         justify-content: center;
         align-items: flex-start;
-        background: #292929;
+        background: #242424;
         padding: 12px 0;
     }
+
+    /* TOOLBAR */
 
     #toolbar {
         position: fixed;
@@ -424,8 +435,8 @@ body.preview #canvasScroll {
         padding: 10px;
         padding-bottom: max(12px, env(safe-area-inset-bottom));
 
-        background: #E8E6DD;
-        border-top: 2px solid #111;
+        background: #111;
+        border-top: 2px solid #F2F0E9;
     }
 
     #toolbar .separator {
@@ -434,9 +445,9 @@ body.preview #canvasScroll {
 
     #toolbar button {
         min-height: 43px;
-        background: #111;
-        color: white;
-        border: 1px solid #111;
+        background: #F2F0E9;
+        color: #111;
+        border: 1px solid #F2F0E9;
         border-radius: 0;
         font-size: 12px;
         font-weight: 800;
@@ -444,23 +455,36 @@ body.preview #canvasScroll {
     }
 
     #toolbar button.active {
-        background: white;
-        color: black;
+        background: #111;
+        color: #F2F0E9;
+        border: 1px solid #F2F0E9;
     }
 
     #fontSize {
         width: 100%;
         height: 43px;
-        background: white;
-        color: black;
-        border: 1px solid black;
+        background: #222;
+        color: white;
+        border: 1px solid #777;
         border-radius: 0;
     }
 
     #fontSizeOptions {
         top: auto;
         bottom: 100%;
+        background: #111;
+        border: 1px solid #777;
     }
+
+    #fontSizeOptions div {
+        color: white;
+    }
+
+    #fontSizeOptions div:hover {
+        background: #444;
+    }
+
+    /* PREVIEW */
 
     body.preview main {
         height: calc(100dvh - 65px);
