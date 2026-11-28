@@ -155,8 +155,8 @@ canvas.skipTargetFind = isPreview;
     if (result.canvas) {
       await canvas.loadFromJSON(result.canvas);
     }
-      canvas.selection = false;
-canvas.skipTargetFind = isPreview;
+      canvas.selection = !isPreview;
+      canvas.skipTargetFind = isPreview;
 
 canvas.forEachObject(obj => {
     obj.selectable = !isPreview;
@@ -493,8 +493,8 @@ window.addEventListener("popstate", async () => {
 
     document.body.classList.toggle("preview", isPreview);
 
-   canvas.selection = false;
-canvas.skipTargetFind = isPreview;
+    canvas.selection = !isPreview;
+    canvas.skipTargetFind = isPreview;
 
 canvas.forEachObject(obj => {
     obj.selectable = !isPreview;
