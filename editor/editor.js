@@ -584,16 +584,27 @@ if (passwordForm) {
 
 // MOBILE PINCH TO ZOOM
 
+
+ 
 let lastDistance = 0;
+let lastCenter = null;
 
 const canvasScroll = document.querySelector("#canvasScroll");
 
 canvasScroll.addEventListener("touchstart", e => {
     if (e.touches.length === 2) {
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+
         lastDistance = Math.hypot(
-            e.touches[0].clientX - e.touches[1].clientX,
-            e.touches[0].clientY - e.touches[1].clientY
+            t1.clientX - t2.clientX,
+            t1.clientY - t2.clientY
         );
+
+        lastCenter = {
+            x: (t1.clientX + t2.clientX) / 2,
+            y: (t1.clientY + t2.clientY) / 2
+        };
     }
 }, { passive: true });
 
@@ -602,36 +613,65 @@ canvasScroll.addEventListener("touchmove", e => {
 
     e.preventDefault();
 
+    const t1 = e.touches[0];
+    const t2 = e.touches[1];
+
     const distance = Math.hypot(
-        e.touches[0].clientX - e.touches[1].clientX,
-        e.touches[0].clientY - e.touches[1].clientY
+        t1.clientX - t2.clientX,
+        t1.clientY - t2.clientY
     );
 
-    if (!lastDistance) {
+    const center = {
+        x: (t1.clientX + t2.clientX) / 2,
+        y: (t1.clientY + t2.clientY) / 2
+    };
+
+    if (!lastCenter || !lastDistance) {
+        lastCenter = center;
         lastDistance = distance;
         return;
     }
 
-    const change = distance / lastDistance;
+    // Calculate finger movement
+    const deltaX = center.x - lastCenter.x;
+    const deltaY = center.y - lastCenter.y;
 
-    // Ignore tiny finger movements
-    if (Math.abs(change - 1) < 0.005) return;
+    // Calculate zoom
+    const change = distance / lastDistance;
 
     const rect = canvas.upperCanvasEl.getBoundingClientRect();
 
-    const center = new fabric.Point(
-        (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left,
-        (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top
-    );
+    // Pan canvas
+    const vpt = canvas.viewportTransform;
 
-    const zoom = Math.min(3, Math.max(0.2, canvas.getZoom() * Math.pow(change, 0.8)));
+    vpt[4] += deltaX;
+    vpt[5] += deltaY;
 
-    canvas.zoomToPoint(center, zoom);
+    canvas.setViewportTransform(vpt);
+
+    // Zoom around the midpoint
+    if (Math.abs(change - 1) >= 0.005) {
+        const zoom = Math.min(
+            3,
+            Math.max(0.2, canvas.getZoom() * Math.pow(change, 0.8))
+        );
+
+        const zoomCenter = new fabric.Point(
+            center.x - rect.left,
+            center.y - rect.top
+        );
+
+        canvas.zoomToPoint(zoomCenter, zoom);
+    }
 
     lastDistance = distance;
+    lastCenter = center;
 
 }, { passive: false });
 
 canvasScroll.addEventListener("touchend", e => {
-    if (e.touches.length < 2) lastDistance = 0;
+    if (e.touches.length < 2) {
+        lastDistance = 0;
+        lastCenter = null;
+    }
 });
