@@ -46,17 +46,16 @@ let gifAnimation;
 function animateGifs() {
     const hasGifs = canvas.getObjects().some(obj =>
         obj.type === "image" &&
-        /\.gif($|[?#])/i.test(obj.getSrc() || "") ||
-        obj.type === "image" &&
-        (obj.getSrc() || "").startsWith("data:image/gif")
+        (
+            /\.gif($|[?#])/i.test(obj.getSrc() || "") ||
+            (obj.getSrc() || "").startsWith("data:image/gif")
+        )
     );
-
     if (!hasGifs) {
         gifAnimation = null;
         return;
     }
-
-    canvas.renderAll();
+    canvas.requestRenderAll();
     gifAnimation = requestAnimationFrame(animateGifs);
 }
 
