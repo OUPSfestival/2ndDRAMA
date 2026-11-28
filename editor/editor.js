@@ -125,7 +125,7 @@ async function loadProject(p, updateURL = true) {
         isPreview ? "none" : "flex";
 
 
-    canvas.selection = false;
+canvas.selection = !isPreview;
 canvas.skipTargetFind = isPreview;
 
     canvas.isDrawingMode = false;
