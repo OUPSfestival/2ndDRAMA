@@ -41,6 +41,31 @@ const canvas = new fabric.Canvas("canvas", {
   selection: true
 });
 
+let gifAnimation;
+
+function animateGifs() {
+    const hasGifs = canvas.getObjects().some(obj =>
+        obj.type === "image" &&
+        /\.gif($|[?#])/i.test(obj.getSrc() || "") ||
+        obj.type === "image" &&
+        (obj.getSrc() || "").startsWith("data:image/gif")
+    );
+
+    if (!hasGifs) {
+        gifAnimation = null;
+        return;
+    }
+
+    canvas.renderAll();
+    gifAnimation = requestAnimationFrame(animateGifs);
+}
+
+function startGifAnimation() {
+    if (!gifAnimation) {
+        animateGifs();
+    }
+}
+
 canvas.setDimensions({
   width: Math.min(scroll.clientWidth, 1100),
   height: 1800
@@ -155,6 +180,8 @@ canvas.skipTargetFind = isPreview;
     if (result.canvas) {
       await canvas.loadFromJSON(result.canvas);
     }
+    startGifAnimation();
+
       canvas.selection = !isPreview;
       canvas.skipTargetFind = isPreview;
 
@@ -317,12 +344,16 @@ document.querySelector("#upload").onchange = e => {
   }
 
   const reader = new FileReader();
-  reader.onload = () => fabric.Image.fromURL(reader.result, img => {
+reader.onload = () => fabric.Image.fromURL(reader.result, img => {
     img.scaleToWidth(Math.min(400, img.width));
     img.set({ left: 100, top: 100 });
     canvas.add(img);
     canvas.setActiveObject(img);
-  });
+
+    if (file.type === "image/gif") {
+        startGifAnimation();
+    }
+});
   reader.readAsDataURL(file);
   e.target.value = "";
 };
