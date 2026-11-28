@@ -576,3 +576,40 @@ if (passwordForm) {
         }
     });
 }
+
+// MOBILE PINCH TO ZOOM
+
+let lastDistance = 0;
+
+const canvasScroll = document.querySelector("#canvasScroll");
+
+canvasScroll.addEventListener("touchmove", function(e) {
+    if (e.touches.length !== 2) return;
+
+    e.preventDefault();
+
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (lastDistance) {
+        const zoom = canvas.getZoom() * (distance / lastDistance);
+
+        canvas.zoomToPoint(
+            new fabric.Point(
+                (e.touches[0].clientX + e.touches[1].clientX) / 2 -
+                canvas.upperCanvasEl.getBoundingClientRect().left,
+                (e.touches[0].clientY + e.touches[1].clientY) / 2 -
+                canvas.upperCanvasEl.getBoundingClientRect().top
+            ),
+            Math.min(Math.max(zoom, 0.2), 3)
+        );
+    }
+
+    lastDistance = distance;
+}, { passive: false });
+
+canvasScroll.addEventListener("touchend", function() {
+    lastDistance = 0;
+});
