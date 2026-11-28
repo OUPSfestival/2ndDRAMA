@@ -339,7 +339,7 @@ body.preview #canvasScroll {
         height: 65px;
         padding: 0 18px;
         background: #111;
-        border-bottom: 2px solid #F2F0E9;
+        border-bottom: 2px solid #555;
     }
 
     .logo {
@@ -349,7 +349,7 @@ body.preview #canvasScroll {
     }
 
     main {
-        height: calc(100dvh - 65px);
+        height: calc(100dvh - 215px);
         display: flex;
         flex-direction: column;
     }
@@ -385,13 +385,13 @@ body.preview #canvasScroll {
     .project {
         padding: 10px 13px;
         border: 1px solid #777;
-        color: #F2F0E9;
+        color: #AAA;
         font-size: 11px;
         font-weight: bold;
     }
 
     .project.active {
-        background: #F2F0E9;
+        background: #E8E6DD;
         color: #111;
     }
 
@@ -401,11 +401,11 @@ body.preview #canvasScroll {
         flex: 1;
         min-height: 0;
         padding: 12px 8px;
-        background: #242424;
+        background: #292929;
     }
 
     .page-info {
-        color: #F2F0E9;
+        color: #AAA;
         font-size: 11px;
         font-weight: bold;
         padding: 5px 5px 12px;
@@ -415,7 +415,7 @@ body.preview #canvasScroll {
         overflow: auto;
         justify-content: center;
         align-items: flex-start;
-        background: #242424;
+        background: #292929;
         padding: 12px 0;
     }
 
@@ -436,7 +436,7 @@ body.preview #canvasScroll {
         padding-bottom: max(12px, env(safe-area-inset-bottom));
 
         background: #111;
-        border-top: 2px solid #F2F0E9;
+        border-top: 1px solid #555;
     }
 
     #toolbar .separator {
@@ -445,9 +445,9 @@ body.preview #canvasScroll {
 
     #toolbar button {
         min-height: 43px;
-        background: #F2F0E9;
-        color: #111;
-        border: 1px solid #F2F0E9;
+        background: #292929;
+        color: #F2F0E9;
+        border: 1px solid #555;
         border-radius: 0;
         font-size: 12px;
         font-weight: 800;
@@ -455,29 +455,28 @@ body.preview #canvasScroll {
     }
 
     #toolbar button.active {
-        background: #111;
-        color: #F2F0E9;
-        border: 1px solid #F2F0E9;
+        background: #E8E6DD;
+        color: #111;
     }
 
     #fontSize {
         width: 100%;
         height: 43px;
-        background: #222;
-        color: white;
-        border: 1px solid #777;
+        background: #292929;
+        color: #F2F0E9;
+        border: 1px solid #555;
         border-radius: 0;
     }
 
     #fontSizeOptions {
         top: auto;
         bottom: 100%;
-        background: #111;
-        border: 1px solid #777;
+        background: #222;
+        border: 1px solid #555;
     }
 
     #fontSizeOptions div {
-        color: white;
+        color: #F2F0E9;
     }
 
     #fontSizeOptions div:hover {
@@ -487,7 +486,7 @@ body.preview #canvasScroll {
     /* PREVIEW */
 
     body.preview main {
-        height: calc(100dvh - 65px);
+        height: calc(100dvh - 55px);
     }
 
     body.preview #toolbar {
