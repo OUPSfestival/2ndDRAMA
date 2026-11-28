@@ -46,16 +46,13 @@ let gifAnimation;
 function animateGifs() {
     const hasGifs = canvas.getObjects().some(obj =>
         obj.type === "image" &&
-        (
-            /\.gif($|[?#])/i.test(obj.getSrc() || "") ||
-            (obj.getSrc() || "").startsWith("data:image/gif")
-        )
+        /\.gif($|[?#])/i.test(obj.getSrc() || "")
     );
     if (!hasGifs) {
         gifAnimation = null;
         return;
     }
-    canvas.requestRenderAll();
+    canvas.renderAll();
     gifAnimation = requestAnimationFrame(animateGifs);
 }
 
@@ -345,8 +342,11 @@ document.querySelector("#upload").onchange = e => {
   const reader = new FileReader();
 reader.onload = () => fabric.Image.fromURL(reader.result, img => {
     img.scaleToWidth(Math.min(400, img.width));
-    img.set({ left: 100, top: 100 });
-    canvas.add(img);
+img.set({
+    left: 100,
+    top: 100,
+    objectCaching: false
+});    canvas.add(img);
     canvas.setActiveObject(img);
 
     if (file.type === "image/gif") {
