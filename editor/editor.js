@@ -585,13 +585,23 @@ if (passwordForm) {
 // MOBILE PINCH TO ZOOM
 
 
- 
 let lastDistance = 0;
 let lastCenter = null;
+let lastTouch = null;
 
 const canvasScroll = document.querySelector("#canvasScroll");
 
 canvasScroll.addEventListener("touchstart", e => {
+    if (e.touches.length === 1) {
+        lastTouch = {
+            x: e.touches[0].clientX,
+            y: e.touches[0].clientY
+        };
+
+        lastDistance = 0;
+        lastCenter = null;
+    }
+
     if (e.touches.length === 2) {
         const t1 = e.touches[0];
         const t2 = e.touches[1];
@@ -605,73 +615,117 @@ canvasScroll.addEventListener("touchstart", e => {
             x: (t1.clientX + t2.clientX) / 2,
             y: (t1.clientY + t2.clientY) / 2
         };
+
+        lastTouch = null;
     }
 }, { passive: true });
 
 canvasScroll.addEventListener("touchmove", e => {
-    if (e.touches.length !== 2) return;
 
-    e.preventDefault();
+    // ONE FINGER: PAN
+    if (e.touches.length === 1) {
+        e.preventDefault();
 
-    const t1 = e.touches[0];
-    const t2 = e.touches[1];
+        const touch = e.touches[0];
 
-    const distance = Math.hypot(
-        t1.clientX - t2.clientX,
-        t1.clientY - t2.clientY
-    );
+        if (!lastTouch) {
+            lastTouch = {
+                x: touch.clientX,
+                y: touch.clientY
+            };
+            return;
+        }
 
-    const center = {
-        x: (t1.clientX + t2.clientX) / 2,
-        y: (t1.clientY + t2.clientY) / 2
-    };
+        const deltaX = touch.clientX - lastTouch.x;
+        const deltaY = touch.clientY - lastTouch.y;
 
-    if (!lastCenter || !lastDistance) {
-        lastCenter = center;
-        lastDistance = distance;
+        const vpt = canvas.viewportTransform;
+
+        vpt[4] += deltaX;
+        vpt[5] += deltaY;
+
+        canvas.setViewportTransform(vpt);
+
+        lastTouch = {
+            x: touch.clientX,
+            y: touch.clientY
+        };
+
         return;
     }
 
-    // Calculate finger movement
-    const deltaX = center.x - lastCenter.x;
-    const deltaY = center.y - lastCenter.y;
+    // TWO FINGERS: PAN + ZOOM
+    if (e.touches.length === 2) {
+        e.preventDefault();
 
-    // Calculate zoom
-    const change = distance / lastDistance;
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
 
-    const rect = canvas.upperCanvasEl.getBoundingClientRect();
-
-    // Pan canvas
-    const vpt = canvas.viewportTransform;
-
-    vpt[4] += deltaX;
-    vpt[5] += deltaY;
-
-    canvas.setViewportTransform(vpt);
-
-    // Zoom around the midpoint
-    if (Math.abs(change - 1) >= 0.005) {
-        const zoom = Math.min(
-            3,
-            Math.max(0.2, canvas.getZoom() * Math.pow(change, 0.8))
+        const distance = Math.hypot(
+            t1.clientX - t2.clientX,
+            t1.clientY - t2.clientY
         );
 
-        const zoomCenter = new fabric.Point(
-            center.x - rect.left,
-            center.y - rect.top
-        );
+        const center = {
+            x: (t1.clientX + t2.clientX) / 2,
+            y: (t1.clientY + t2.clientY) / 2
+        };
 
-        canvas.zoomToPoint(zoomCenter, zoom);
+        if (!lastCenter || !lastDistance) {
+            lastCenter = center;
+            lastDistance = distance;
+            return;
+        }
+
+        const deltaX = center.x - lastCenter.x;
+        const deltaY = center.y - lastCenter.y;
+
+        const change = distance / lastDistance;
+
+        const rect = canvas.upperCanvasEl.getBoundingClientRect();
+
+        const vpt = canvas.viewportTransform;
+
+        vpt[4] += deltaX;
+        vpt[5] += deltaY;
+
+        canvas.setViewportTransform(vpt);
+
+        if (Math.abs(change - 1) >= 0.005) {
+            const zoom = Math.min(
+                3,
+                Math.max(0.2, canvas.getZoom() * Math.pow(change, 0.8))
+            );
+
+            const zoomCenter = new fabric.Point(
+                center.x - rect.left,
+                center.y - rect.top
+            );
+
+            canvas.zoomToPoint(zoomCenter, zoom);
+        }
+
+        lastDistance = distance;
+        lastCenter = center;
+
+        lastTouch = null;
     }
-
-    lastDistance = distance;
-    lastCenter = center;
 
 }, { passive: false });
 
 canvasScroll.addEventListener("touchend", e => {
-    if (e.touches.length < 2) {
-        lastDistance = 0;
-        lastCenter = null;
+    lastDistance = 0;
+    lastCenter = null;
+    lastTouch = null;
+
+    // If one finger remains after a two-finger gesture,
+    // initialize its position for continued panning.
+    if (e.touches.length === 1) {
+        lastTouch = {
+            x: e.touches[0].clientX,
+            y: e.touches[0].clientY
+        };
     }
 });
+
+ 
