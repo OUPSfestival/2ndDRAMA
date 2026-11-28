@@ -324,176 +324,127 @@ body.preview #canvasScroll {
 
 
 
-/* OUPS! MOBILE DARK MODE */
+/* MOBILE — ORIGINAL DESKTOP, SQUEEZED */
 
 @media (max-width: 700px) {
 
     body {
-        background: #111;
-        color: #F2F0E9;
+        overflow: hidden;
     }
 
-    /* HEADER */
-
     header {
-        height: 65px;
-        padding: 0 18px;
-        background: #111;
-        border-bottom: 2px solid #555;
+        height: 48px;
+        padding: 0 8px;
+        gap: 6px;
     }
 
     .logo {
-        color: #F2F0E9;
-        font-size: 34px;
-        letter-spacing: -3px;
+        font-size: 21px;
+        letter-spacing: -1.5px;
+        flex-shrink: 0;
+    }
+
+    #toolbar {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        justify-content: flex-end;
+        gap: 2px;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    #toolbar button {
+        padding: 6px 3px;
+        font-size: 9px;
+        flex-shrink: 0;
+    }
+
+    #toolbar .separator {
+        font-size: 11px;
+        flex-shrink: 0;
+    }
+
+    #fontSize {
+        width: 38px;
+        height: 25px;
+        padding: 2px;
+        font-size: 10px;
+        flex-shrink: 0;
+    }
+
+    #colourButton {
+        flex-shrink: 0;
+    }
+
+    #colour {
+        width: 25px;
+        height: 25px;
     }
 
     main {
-        height: calc(100dvh - 215px);
+        height: calc(100dvh - 48px);
         display: flex;
-        flex-direction: column;
     }
 
-    /* PROJECTS */
-
     aside {
-        width: 100%;
-        height: 60px;
+        width: 85px;
         flex-shrink: 0;
-        padding: 8px 12px;
-        border: 0;
-        border-bottom: 1px solid #555;
-        background: #111;
+        padding: 12px 5px;
+        border-right: 1px solid #555;
+        border-bottom: 0;
     }
 
     aside label {
-        display: none;
+        font-size: 11px;
     }
 
     #projects {
-        display: flex;
-        gap: 7px;
-        margin: 0;
-        overflow-x: auto;
+        margin-top: 10px;
     }
 
     .project-row {
-        margin: 0;
-        flex-shrink: 0;
+        margin-bottom: 4px;
     }
 
     .project {
-        padding: 10px 13px;
-        border: 1px solid #777;
-        color: #AAA;
-        font-size: 11px;
-        font-weight: bold;
+        padding: 7px 4px;
+        font-size: 10px;
+        overflow-wrap: anywhere;
     }
-
-    .project.active {
-        background: #E8E6DD;
-        color: #111;
-    }
-
-    /* WORKSPACE */
 
     .workspace {
         flex: 1;
-        min-height: 0;
-        padding: 12px 8px;
-        background: #292929;
+        min-width: 0;
+        padding: 8px 4px;
     }
 
     .page-info {
-        color: #AAA;
-        font-size: 11px;
-        font-weight: bold;
-        padding: 5px 5px 12px;
+        font-size: 10px;
+        padding: 3px 4px 8px;
+        gap: 4px;
     }
 
     #canvasScroll {
         overflow: auto;
-        justify-content: center;
+        justify-content: flex-start;
         align-items: flex-start;
-        background: #292929;
-        padding: 12px 0;
     }
 
-    /* TOOLBAR */
-
-    #toolbar {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        z-index: 1000;
-
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 4px;
-
-        padding: 10px;
-        padding-bottom: max(12px, env(safe-area-inset-bottom));
-
-        background: #111;
-        border-top: 1px solid #555;
+    #canvas {
+        max-width: none;
     }
 
-    #toolbar .separator {
-        display: none;
+    body.preview header {
+        height: 48px;
     }
-
-    #toolbar button {
-        min-height: 43px;
-        background: #292929;
-        color: #F2F0E9;
-        border: 1px solid #555;
-        border-radius: 0;
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing: -0.5px;
-    }
-
-    #toolbar button.active {
-        background: #E8E6DD;
-        color: #111;
-    }
-
-    #fontSize {
-        width: 100%;
-        height: 43px;
-        background: #292929;
-        color: #F2F0E9;
-        border: 1px solid #555;
-        border-radius: 0;
-    }
-
-    #fontSizeOptions {
-        top: auto;
-        bottom: 100%;
-        background: #222;
-        border: 1px solid #555;
-    }
-
-    #fontSizeOptions div {
-        color: #F2F0E9;
-    }
-
-    #fontSizeOptions div:hover {
-        background: #444;
-    }
-
-    /* PREVIEW */
 
     body.preview main {
-        height: calc(100dvh - 55px);
-    }
-
-    body.preview #toolbar {
-        display: none;
+        height: calc(100dvh - 48px);
     }
 
     body.preview aside {
-        display: flex;
+        display: block;
     }
+
 }
