@@ -136,9 +136,12 @@ return `${latitude},\n${longitude}`;
 }
 
 let projectLoadId = 0;
+let canvasLoadQueue = Promise.resolve();
+
+
 
 async function loadProject(p, updateURL = true) {
-      const loadId = ++projectLoadId;
+    const loadId = ++projectLoadId;
     current = p;
 
     const isPreview = !location.pathname.endsWith("/edit");
@@ -148,12 +151,9 @@ async function loadProject(p, updateURL = true) {
     document.querySelector("#toolbar").style.display =
         isPreview ? "none" : "flex";
 
-
-canvas.selection = !isPreview;
-canvas.skipTargetFind = isPreview;
-
+    canvas.selection = !isPreview;
+    canvas.skipTargetFind = isPreview;
     canvas.isDrawingMode = false;
-
     canvas.discardActiveObject();
 
     if (updateURL) {
@@ -165,95 +165,118 @@ canvas.skipTargetFind = isPreview;
 
     document.querySelector("#status").textContent = "LOADING...";
 
-  try {
-    const response = await fetch(`${API}/canvas/${p.canvas_key}`);
+    try {
+        const response = await fetch(`${API}/canvas/${p.canvas_key}`);
 
-    if (!response.ok) throw new Error("Could not load canvas");
+        if (!response.ok) {
+            throw new Error("Could not load canvas");
+        }
 
-    const result = await response.json();
-    if (loadId !== projectLoadId) return;
+        const result = await response.json();
 
+        if (loadId !== projectLoadId) return;
 
-    restoring = true;
-    canvas.clear();
-    canvas.backgroundColor = "#e8e6dd";
+        // Queue canvas loading so two projects cannot
+        // overwrite each other while loading.
+        const loadTask = canvasLoadQueue.catch(() => {}).then(async () => {
 
-    if (result.canvas) {
-      await canvas.loadFromJSON(result.canvas);
+            if (loadId !== projectLoadId) return;
+
+            restoring = true;
+
+            try {
+                canvas.clear();
+                canvas.backgroundColor = "#e8e6dd";
+
+                if (result.canvas) {
+                    await canvas.loadFromJSON(result.canvas);
+                }
+
+            } finally {
+                restoring = false;
+            }
+        });
+
+        canvasLoadQueue = loadTask;
+
+        await loadTask;
+
+        if (loadId !== projectLoadId) return;
+
+        startGifAnimation();
+
+        canvas.selection = !isPreview;
+        canvas.skipTargetFind = isPreview;
+
+        canvas.forEachObject(obj => {
+            obj.selectable = !isPreview;
+            obj.evented = !isPreview;
+            obj.lockMovementX = isPreview;
+            obj.lockMovementY = isPreview;
+            obj.lockRotation = isPreview;
+            obj.lockScalingX = isPreview;
+            obj.lockScalingY = isPreview;
+        });
+
+        const eventText = [
+            p.event_date
+                ? new Date(p.event_date).toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                    timeZone: "UTC"
+                })
+                : "DATE",
+
+            p.event_time || "TIME",
+
+            p.latitude != null && p.longitude != null
+                ? formatCoordinates(p.latitude, p.longitude)
+                : "LOCATION"
+
+        ].join("   ·   ");
+
+        canvas.renderAll();
+
+        undoStack = [JSON.stringify(canvas.toJSON())];
+        redoStack = [];
+
+        document.querySelector("#pageName").textContent = eventText;
+
+        document.querySelector("#eventDate").textContent =
+            p.event_date
+                ? new Date(p.event_date).toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                    timeZone: "UTC"
+                })
+                : "DATE";
+
+        document.querySelector("#eventTime").textContent =
+            p.event_time || "TIME";
+
+        document.querySelector("#eventCoordinates").textContent =
+            p.latitude != null && p.longitude != null
+                ? formatCoordinates(p.latitude, p.longitude)
+                : "LOCATION";
+
+        document.querySelectorAll(".project").forEach(el =>
+            el.classList.toggle("active", el.dataset.id === String(p.id))
+        );
+
+        document.querySelector("#status").textContent = "SAVED ✓";
+
+    } catch (error) {
+        if (loadId !== projectLoadId) return;
+
+        restoring = false;
+        console.error(error);
+
+        document.querySelector("#status").textContent = "LOAD ERROR";
     }
-    if (loadId !== projectLoadId) return;
-
-
-    startGifAnimation();
-
-      canvas.selection = !isPreview;
-      canvas.skipTargetFind = isPreview;
-
-canvas.forEachObject(obj => {
-    obj.selectable = !isPreview;
-    obj.evented = !isPreview;
-    obj.lockMovementX = isPreview;
-    obj.lockMovementY = isPreview;
-    obj.lockRotation = isPreview;
-    obj.lockScalingX = isPreview;
-    obj.lockScalingY = isPreview;
-});
-
-    const eventText = [
-  p.event_date
-    ? new Date(p.event_date).toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        timeZone: "UTC"
-      })
-    : "DATE",
-  p.event_time || "TIME",
-  p.latitude != null && p.longitude != null
-    ? formatCoordinates(p.latitude, p.longitude)
-    : "LOCATION"
-].join("   ·   ");
-
-
-
-
-
-    canvas.renderAll();
-
-    restoring = false;
-
-    undoStack = [JSON.stringify(canvas.toJSON())];
-    redoStack = [];
-
-    document.querySelector("#pageName").textContent = eventText;
-    document.querySelector("#eventDate").textContent =
-    p.event_date
-        ? new Date(p.event_date).toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-            timeZone: "UTC"
-        })
-        : "DATE";
-
-document.querySelector("#eventTime").textContent = p.event_time || "TIME";
-
-document.querySelector("#eventCoordinates").textContent =
-    p.latitude != null && p.longitude != null
-        ? formatCoordinates(p.latitude, p.longitude)
-        : "LOCATION";
-    document.querySelectorAll(".project").forEach(el =>
-      el.classList.toggle("active", el.dataset.id === String(p.id))
-    );
-
-    document.querySelector("#status").textContent = "SAVED ✓";
-
-  } catch (error) {
-    restoring = false;
-    console.error(error);
-    document.querySelector("#status").textContent = "LOAD ERROR";
-  }
 }
+
 
 
 
