@@ -131,7 +131,7 @@ function save() {
 
 
 function formatCoordinates(latitude, longitude) {
-    return `${latitude}, ${longitude}`;
+return `${latitude},\n${longitude}`;
 }
 
 
