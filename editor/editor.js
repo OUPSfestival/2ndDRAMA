@@ -166,6 +166,10 @@ async function loadProject(p, updateURL = true) {
     document.querySelector("#status").textContent = "LOADING...";
 
     try {
+
+        console.log("PROJECT:", p.artist_name);
+        console.log("ID:", p.id);
+        console.log("CANVAS KEY:", p.canvas_key);
         const response = await fetch(`${API}/canvas/${p.canvas_key}`);
 
         if (!response.ok) {
@@ -173,29 +177,37 @@ async function loadProject(p, updateURL = true) {
         }
 
         const result = await response.json();
+        console.log("RETURNED CANVAS:", result.canvas);
+
 
         if (loadId !== projectLoadId) return;
 
         // Queue canvas loading so two projects cannot
         // overwrite each other while loading.
-        const loadTask = canvasLoadQueue.catch(() => {}).then(async () => {
 
-            if (loadId !== projectLoadId) return;
+const loadTask = canvasLoadQueue.catch(() => {}).then(async () => {
 
-            restoring = true;
+    if (loadId !== projectLoadId) return;
 
-            try {
-                canvas.clear();
-                canvas.backgroundColor = "#e8e6dd";
+    restoring = true;
 
-                if (result.canvas) {
-                    await canvas.loadFromJSON(result.canvas);
-                }
+    try {
+        canvas.clear();
+        canvas.backgroundColor = "#e8e6dd";
 
-            } finally {
-                restoring = false;
-            }
-        });
+        if (result.canvas) {
+            await new Promise(resolve => {
+                canvas.loadFromJSON(result.canvas, resolve);
+            });
+        }
+
+        canvas.renderAll();
+
+    } finally {
+        restoring = false;
+    }
+});
+
 
         canvasLoadQueue = loadTask;
 
