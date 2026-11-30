@@ -228,6 +228,22 @@ canvas.getObjects().forEach(obj => {
     redoStack = [];
 
     document.querySelector("#pageName").textContent = eventText;
+    document.querySelector("#eventDate").textContent =
+    p.event_date
+        ? new Date(p.event_date).toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            timeZone: "UTC"
+        })
+        : "DATE";
+
+document.querySelector("#eventTime").textContent = p.event_time || "TIME";
+
+document.querySelector("#eventCoordinates").textContent =
+    p.latitude != null && p.longitude != null
+        ? formatCoordinates(p.latitude, p.longitude)
+        : "LOCATION";
     document.querySelectorAll(".project").forEach(el =>
       el.classList.toggle("active", el.dataset.id === String(p.id))
     );
