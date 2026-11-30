@@ -187,11 +187,16 @@ aside label {
 .project-info {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 3px;
     margin-top: 12px;
     color: #777;
     font-size: 11px;
     font-weight: 300;
+}
+
+#eventCoordinates {
+    overflow-wrap: anywhere;
 }
 
 
