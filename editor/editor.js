@@ -178,6 +178,14 @@ async function loadProject(p, updateURL = true) {
 
         const result = await response.json();
         console.log("RETURNED CANVAS:", result.canvas);
+        console.log(
+    "OBJECT TYPES:",
+    result.canvas?.objects?.map(obj => ({
+        type: obj.type,
+        text: obj.text,
+        src: obj.src
+    }))
+);
 
 
         if (loadId !== projectLoadId) return;
