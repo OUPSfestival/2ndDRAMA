@@ -92,50 +92,53 @@ canvas.on("object:removed", snapshot);
 
 
 
+
 function save() {
-  if (!current) return;
+    if (!current) return;
 
-  clearTimeout(saveTimer);
+    clearTimeout(saveTimer);
 
-  const projectKey = current.canvas_key;
-  const canvasData = canvas.toJSON();
+    const projectKey = current.canvas_key;
+    const canvasData = canvas.toJSON();
 
-  document.querySelector("#status").textContent = "EDITING...";
+    document.querySelector("#status").textContent = "EDITING...";
 
-  saveTimer = setTimeout(async () => {
-    try {
-      const response = await fetch(`${API}/canvas/${projectKey}`, {
+    saveTimer = setTimeout(async () => {
+        try {
+            const response = await fetch(`${API}/canvas/${projectKey}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    canvas: canvasData
+                })
+            });
 
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          canvas: canvasData
-        })
-      });
+            if (!response.ok) throw new Error("Save failed");
 
-      if (!response.ok) throw new Error("Save failed");
+            if (current?.canvas_key === projectKey) {
+                document.querySelector("#status").textContent = "SAVED ✓";
+            }
 
-      if (current?.canvas_key === projectKey) {
-        document.querySelector("#status").textContent = "SAVED ✓";
-      }
+        } catch (error) {
+            console.error(error);
 
-    } catch (error) {
-      console.error(error);
-
-      if (current?.canvas_key === projectKey) {
-        document.querySelector("#status").textContent = "SAVE ERROR!";
-      }
-    }
-  }, 700);
+            if (current?.canvas_key === projectKey) {
+                document.querySelector("#status").textContent = "SAVE ERROR!";
+            }
+        }
+    }, 700);
 }
+
 
 
 function formatCoordinates(latitude, longitude) {
 return `${latitude},\n${longitude}`;
 }
 
+let projectLoadId = 0;
 
 async function loadProject(p, updateURL = true) {
+      const loadId = ++projectLoadId;
     current = p;
 
     const isPreview = !location.pathname.endsWith("/edit");
@@ -168,6 +171,8 @@ canvas.skipTargetFind = isPreview;
     if (!response.ok) throw new Error("Could not load canvas");
 
     const result = await response.json();
+    if (loadId !== projectLoadId) return;
+
 
     restoring = true;
     canvas.clear();
@@ -176,6 +181,9 @@ canvas.skipTargetFind = isPreview;
     if (result.canvas) {
       await canvas.loadFromJSON(result.canvas);
     }
+    if (loadId !== projectLoadId) return;
+
+
     startGifAnimation();
 
       canvas.selection = !isPreview;
