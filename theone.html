@@ -109,6 +109,30 @@ button {
     color: black;
 }
 
+#admin-content {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+#artist-list {
+    position: sticky;
+    top: 15px;
+    width: 150px;
+    flex-shrink: 0;
+}
+
+#artist-list button {
+    display: block;
+    width: 100%;
+    text-align: left;
+}
+
+#projects {
+    flex: 1;
+    min-width: 0;
+}
+
 /* MOBILE */
 @media (max-width: 600px) {
     body {
@@ -132,6 +156,7 @@ button {
     input {
         padding: 14px;
     }
+    
 }
 </style>
 </head>
@@ -150,8 +175,10 @@ button {
 <div id="admin">
     <h2>OUPS! PROJECT ADMIN</h2>
     <p>Manage festival projects</p>
+<div id="admin-content">
+    <div id="artist-list"></div>
     <div id="projects">Loading projects...</div>
-</div>
+</div></div>
 
 <script>
 
@@ -195,6 +222,8 @@ async function loadProjects() {
         const projects = await response.json();
 
         container.innerHTML = "";
+        const artistList = document.getElementById("artist-list");
+artistList.innerHTML = "";
 
         if (!projects.length) {
             container.textContent = "No projects found.";
@@ -209,6 +238,16 @@ async function loadProjects() {
                 const card = document.createElement("div");
                 card.className = "project";
                 card.dataset.id = p.id;
+                card.id = "artist-" + p.id;
+
+                    const link = document.createElement("button");
+                    link.textContent = p.artist_name;
+
+                    link.onclick = () => {
+                        card.scrollIntoView({ behavior: "smooth" });
+                    };
+
+                    artistList.appendChild(link);
 
                 card.innerHTML = `
                 <h3>${escapeHTML(p.artist_name)} (ID: ${p.id})</h3>
