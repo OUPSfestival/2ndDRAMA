@@ -161,9 +161,10 @@ aside label {
 }
 
 .project {
-    padding: 10px 7px;
+    padding: 5px 7px;
     cursor: pointer;
     color: #aaa;
+    font-size: 13px;
 }
 
 .project.active {
@@ -422,9 +423,9 @@ body.preview #canvasScroll {
     }
 
     .project {
-        padding: 7px 4px;
-        font-size: 10px;
-        overflow-wrap: anywhere;
+    padding: 4px 4px;
+    font-size: 10px;
+    overflow-wrap: anywhere;
     }
 
     /* WORKSPACE */
