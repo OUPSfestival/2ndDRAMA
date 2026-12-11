@@ -219,10 +219,10 @@ async function loadProjects() {
                 <input class="time" type="time" value="${escapeHTML(String(p.event_time || "").slice(0,5))}" required>
 
                 <label>Latitude</label>
-                <input class="latitude" type="number" step="any" value="${escapeHTML(p.latitude)}" required>
+                <input class="latitude" type="number" step="any" value="${escapeHTML(p.latitude ?? '')}">
 
                 <label>Longitude</label>
-                <input class="longitude" type="number" step="any" value="${escapeHTML(p.longitude)}" required>
+                <input class="longitude" type="number" step="any" value="${escapeHTML(p.longitude ?? '')}">
 
                 <button class="save">SAVE CHANGES</button>
                 <button class="delete">DELETE PROJECT</button>
@@ -246,26 +246,32 @@ document.getElementById("projects").addEventListener("click", async function(e) 
     const status = card.querySelector(".status");
 
     if (e.target.classList.contains("save")) {
-        const data = {
-            artist_name: card.querySelector(".name").value.trim(),
-            event_date: card.querySelector(".date").value,
-            event_time: card.querySelector(".time").value,
-            latitude: Number(card.querySelector(".latitude").value),
-            longitude: Number(card.querySelector(".longitude").value)
-        };
+        const lat = card.querySelector(".latitude").value.trim();
+const lng = card.querySelector(".longitude").value.trim();
 
-        if (
-            !data.artist_name ||
-            !data.event_date ||
-            !data.event_time ||
-            card.querySelector(".latitude").value.trim() === "" ||
-            card.querySelector(".longitude").value.trim() === "" ||
-            !Number.isFinite(data.latitude) ||
-            !Number.isFinite(data.longitude)
-        ) {
-            status.textContent = " Please fill in all fields.";
-            return;
-        }
+const noCoordinates = lat === "" && lng === "";
+
+const data = {
+    artist_name: card.querySelector(".name").value.trim(),
+    event_date: card.querySelector(".date").value,
+    event_time: card.querySelector(".time").value,
+    latitude: noCoordinates ? null : Number(lat),
+    longitude: noCoordinates ? null : Number(lng)
+};
+
+if (
+    !data.artist_name ||
+    !data.event_date ||
+    !data.event_time ||
+    (!noCoordinates && (
+        lat === "" || lng === "" ||
+        !Number.isFinite(data.latitude) ||
+        !Number.isFinite(data.longitude)
+    ))
+) {
+    status.textContent = " Please fill in all required fields.";
+    return;
+}
 
         status.textContent = " Saving...";
 
