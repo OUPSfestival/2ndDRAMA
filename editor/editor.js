@@ -622,20 +622,41 @@ if (passwordScreen) {
 }
 
 if (passwordForm) {
-    passwordForm.addEventListener("submit", function(e) {
+    passwordForm.addEventListener("submit", async function(e) {
         e.preventDefault();
 
         const password = document.getElementById("editorPassword").value;
 
-        if (password === "OU") {
-            editorUnlocked = true;
-            passwordScreen.style.display = "none";
-            document.getElementById("editorPassword").value = "";
-        } else {
-            document.getElementById("passwordError").textContent = "Wrong password!";
+        try {
+            const id = location.pathname.match(/-(\d+)\/edit$/)?.[1];
+
+            const response = await fetch(`${API}/events/${id}`);
+            if (!response.ok) throw new Error("Artist not found");
+
+            const artist = await response.json();
+
+            const expectedPassword =
+                artist.id +
+                artist.artist_name.trim().slice(0, 2).toUpperCase() +
+                "_#2";
+
+            if (password === expectedPassword) {
+                editorUnlocked = true;
+                passwordScreen.style.display = "none";
+                document.getElementById("editorPassword").value = "";
+            } else {
+                document.getElementById("passwordError").textContent =
+                    "Wrong password!";
+            }
+
+        } catch (error) {
+            document.getElementById("passwordError").textContent =
+                "Could not verify password.";
         }
     });
 }
+   
+
 
 
 
