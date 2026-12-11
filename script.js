@@ -21,6 +21,9 @@ let selectedLocation = null;
 
 // Create Sun marker and show event information
 function addEventMarker(event) {
+        if (event.latitude == null || event.longitude == null) {
+        return;
+    }
 
     const markerIcon = L.divIcon({
         className: 'custom-marker',
