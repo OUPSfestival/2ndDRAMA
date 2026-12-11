@@ -678,9 +678,34 @@ if (passwordForm) {
 
             editorUnlocked = true;
 
-            passwordScreen.style.display = "none";
-            document.getElementById("editorPassword").value = "";
-            errorElement.textContent = "";
+                // Hide password screen
+                passwordScreen.style.display = "none";
+
+                // Show editing tools
+                document.querySelector("#toolbar").style.display = "flex";
+
+                // Enable canvas editing
+                canvas.selection = true;
+                canvas.skipTargetFind = false;
+                canvas.isDrawingMode = false;
+
+                canvas.forEachObject(obj => {
+                    obj.selectable = true;
+                    obj.evented = true;
+                    obj.lockMovementX = false;
+                    obj.lockMovementY = false;
+                    obj.lockRotation = false;
+                    obj.lockScalingX = false;
+                    obj.lockScalingY = false;
+                });
+
+                canvas.renderAll();
+
+                // Update status
+                document.querySelector("#status").textContent = "SAVED ✓";
+
+                document.getElementById("editorPassword").value = "";
+                errorElement.textContent = "";
 
         } catch (error) {
             errorElement.textContent =

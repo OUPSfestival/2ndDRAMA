@@ -84,7 +84,10 @@ function verifyArtistToken(token) {
 
 function generateArtistPassword(artist) {
     const id = String(artist.id);
+
     const initials = artist.artist_name
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
         .trim()
         .slice(0, 2)
         .toUpperCase();
