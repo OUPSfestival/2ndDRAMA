@@ -279,7 +279,7 @@ const loadTask = canvasLoadQueue.catch(() => {}).then(async () => {
         document.querySelector("#eventCoordinates").textContent =
             p.latitude != null && p.longitude != null
                 ? formatCoordinates(p.latitude, p.longitude)
-                : "LOCATION";
+                : "hidden";
 
         document.querySelectorAll(".project").forEach(el =>
             el.classList.toggle("active", el.dataset.id === String(p.id))
@@ -330,6 +330,9 @@ async function init() {
     }
 
     projects = await response.json();
+    projects.sort((a, b) =>
+    a.artist_name.localeCompare(b.artist_name)
+    );
 
     renderProjects();
 
