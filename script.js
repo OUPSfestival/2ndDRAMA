@@ -97,19 +97,27 @@ function createArtistSlug(event) {
 
 // Load saved events from Neon
 async function loadEvents() {
-
     try {
         const response = await fetch(
-        'https://oups-our-drama-2nd-edition.onrender.com/api/events'
+            'https://oups-our-drama-2nd-edition.onrender.com/api/events'
         );
 
-        if (!response.ok) {
-            throw new Error('Could not load events');
-        }
+        if (!response.ok) throw new Error('Could not load events');
 
         const events = await response.json();
 
-        events.forEach(addEventMarker);
+        const list = document.getElementById('unlocated-list');
+        list.innerHTML = '';
+
+        events.forEach(event => {
+            if (event.latitude == null || event.longitude == null) {
+                const item = document.createElement('div');
+                item.textContent = event.artist_name;
+                list.appendChild(item);
+            } else {
+                addEventMarker(event);
+            }
+        });
 
     } catch (error) {
         console.error(error);

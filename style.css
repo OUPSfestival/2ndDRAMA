@@ -123,3 +123,11 @@ h1 {
     background: #222;
     color: white;
 }
+
+#unlocated-list {
+    position: absolute;
+    top: 100px;
+    right: 20px;
+    z-index: 500;
+    color: white;
+}
