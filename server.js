@@ -323,10 +323,13 @@ app.put('/api/canvas/:key', async (req, res) => {
 
 
 // UPDATE EVENT DETAILS
+
 app.put('/api/events/:id', async (req, res) => {
     try {
         const id = Number(req.params.id);
         const { artist_name, event_date, event_time, latitude, longitude } = req.body;
+
+        const noCoordinates = latitude === null && longitude === null;
 
         if (
             !Number.isInteger(id) ||
@@ -334,10 +337,12 @@ app.put('/api/events/:id', async (req, res) => {
             !artist_name.trim() ||
             !/^\d{4}-\d{2}-\d{2}$/.test(event_date) ||
             !/^\d{2}:\d{2}$/.test(event_time) ||
-            !Number.isFinite(latitude) ||
-            !Number.isFinite(longitude) ||
-            latitude < -90 || latitude > 90 ||
-            longitude < -180 || longitude > 180
+            (!noCoordinates && (
+                !Number.isFinite(latitude) ||
+                !Number.isFinite(longitude) ||
+                latitude < -90 || latitude > 90 ||
+                longitude < -180 || longitude > 180
+            ))
         ) {
             return res.status(400).json({ error: 'Invalid event details' });
         }
@@ -348,8 +353,8 @@ app.put('/api/events/:id', async (req, res) => {
                 artist_name = ${artist_name.trim()},
                 event_date = ${event_date},
                 event_time = ${event_time},
-                latitude = ${latitude},
-                longitude = ${longitude}
+                latitude = ${noCoordinates ? null : latitude},
+                longitude = ${noCoordinates ? null : longitude}
             WHERE id = ${id}
             RETURNING *
         `;
@@ -365,6 +370,7 @@ app.put('/api/events/:id', async (req, res) => {
         res.status(500).json({ error: 'Could not update event' });
     }
 });
+
 
 // DELETE EVENT AND ITS ARTIST CANVAS
 app.delete('/api/events/:id', async (req, res) => {
