@@ -119,7 +119,8 @@ function save() {
             if (!response.ok) throw new Error("Save failed");
 
             if (current?.canvas_key === projectKey) {
-                document.querySelector("#status").textContent = "SAVED ✓";
+            document.querySelector("#status").textContent = "SAVED ✓";
+            document.querySelector("#status").style.color = "#35d06a";
             }
 
         } catch (error) {
