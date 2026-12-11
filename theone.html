@@ -201,12 +201,16 @@ async function loadProjects() {
             return;
         }
 
-        projects.forEach(p => {
-            const card = document.createElement("div");
-            card.className = "project";
-            card.dataset.id = p.id;
+                projects.sort((a, b) =>
+                a.artist_name.localeCompare(b.artist_name)
+                );
 
-            card.innerHTML = `
+                projects.forEach(p => {
+                const card = document.createElement("div");
+                card.className = "project";
+                card.dataset.id = p.id;
+
+                card.innerHTML = `
                 <h3>${escapeHTML(p.artist_name)} (ID: ${p.id})</h3>
 
                 <label>Project / artist name</label>

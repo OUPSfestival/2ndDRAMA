@@ -109,15 +109,19 @@ async function loadEvents() {
         const list = document.getElementById('unlocated-list');
         list.innerHTML = '';
 
-        events.forEach(event => {
-            if (event.latitude == null || event.longitude == null) {
-                const item = document.createElement('div');
-                item.textContent = event.artist_name;
-                list.appendChild(item);
-            } else {
-                addEventMarker(event);
-            }
-        });
+        events.sort((a, b) =>
+    a.artist_name.localeCompare(b.artist_name)
+);
+
+events.forEach(event => {
+    if (event.latitude == null || event.longitude == null) {
+        const item = document.createElement('div');
+        item.textContent = event.artist_name;
+        list.appendChild(item);
+    } else {
+        addEventMarker(event);
+    }
+});
 
     } catch (error) {
         console.error(error);
