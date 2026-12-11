@@ -1,4 +1,5 @@
 const express = require('express');
+const crypto = require('crypto');
 const cors = require('cors');
 const { neon } = require('@neondatabase/serverless');
 require('dotenv').config();
@@ -24,6 +25,97 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(__dirname));
 
 const sql = neon(process.env.DATABASE_URL);
+
+// CREATE ARTIST ACCESS TOKEN
+function createArtistToken(artistId) {
+    const payload = Buffer.from(JSON.stringify({
+        artistId,
+        expires: Date.now() + 24 * 60 * 60 * 1000
+    })).toString('base64url');
+
+    const signature = crypto
+        .createHmac('sha256', process.env.ARTIST_TOKEN_SECRET)
+        .update(payload)
+        .digest('base64url');
+
+    return `${payload}.${signature}`;
+}
+
+// VERIFY ARTIST ACCESS TOKEN
+function verifyArtistToken(token) {
+    if (!token || typeof token !== 'string') return null;
+
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+
+    const [payload, signature] = parts;
+
+    const expected = crypto
+        .createHmac('sha256', process.env.ARTIST_TOKEN_SECRET)
+        .update(payload)
+        .digest();
+
+    let received;
+
+    try {
+        received = Buffer.from(signature, 'base64url');
+    } catch {
+        return null;
+    }
+
+    if (
+        received.length !== expected.length ||
+        !crypto.timingSafeEqual(received, expected)
+    ) return null;
+
+    try {
+        const data = JSON.parse(
+            Buffer.from(payload, 'base64url').toString()
+        );
+
+        if (!Number.isSafeInteger(data.artistId)) return null;
+        if (data.expires < Date.now()) return null;
+
+        return data.artistId;
+    } catch {
+        return null;
+    }
+}
+
+function generateArtistPassword(artist) {
+    const id = String(artist.id);
+    const initials = artist.artist_name
+        .trim()
+        .slice(0, 2)
+        .toUpperCase();
+
+    return `${id}${initials}_#2`;
+}
+
+
+// CHECK ARTIST CANVAS PERMISSION
+function requireArtistCanvasAccess(req, res, next) {
+    const authorization = req.headers.authorization || '';
+    const token = authorization.startsWith('Bearer ')
+        ? authorization.slice(7)
+        : null;
+
+    const artistId = verifyArtistToken(token);
+
+    const match = req.params.key.match(/^event-(\d+)$/);
+
+    if (!artistId || !match || Number(match[1]) !== artistId) {
+        return res.status(403).json({
+            error: 'You cannot edit this artist canvas.'
+        });
+    }
+
+    next();
+}
+
+
+
+
 
 // MAIN FESTIVAL PAGE
 app.get('/', (req, res) => {
@@ -67,7 +159,7 @@ async function findArtistBySlug(slug) {
 }
 
 // NEW EDITOR PAGE
-app.get('/artist/:slug/edit', async (req, res) => {
+app.get('/project/:slug/edit', async (req, res) => {
     try {
         const artist = await findArtistBySlug(req.params.slug);
 
@@ -86,7 +178,7 @@ app.get('/artist/:slug/edit', async (req, res) => {
 });
 
 // PUBLIC ARTIST PAGE
-app.get('/artist/:slug', async (req, res) => {
+app.get('/project/:slug', async (req, res) => {
     try {
         const artist = await findArtistBySlug(req.params.slug);
 
@@ -102,6 +194,52 @@ app.get('/artist/:slug', async (req, res) => {
         res.status(500).send('Could not open artist page');
     }
 });
+
+
+// ARTIST LOGIN
+app.post('/api/artist-login', async (req, res) => {
+    try {
+        const { id, password } = req.body;
+
+        const result = await sql`
+            SELECT id, artist_name
+            FROM events
+            WHERE id = ${id}
+        `;
+
+        if (!result.length) {
+            return res.status(401).json({
+                error: 'Invalid password'
+            });
+        }
+
+        const artist = result[0];
+        const expectedPassword = generateArtistPassword(artist);
+
+        if (password !== expectedPassword) {
+            return res.status(401).json({
+                error: 'Invalid password'
+            });
+        }
+
+        const token = createArtistToken(Number(artist.id));
+
+res.json({
+    success: true,
+    artistId: artist.id,
+    token: token
+});
+
+    } catch (error) {
+        console.error('ARTIST LOGIN ERROR:', error);
+        res.status(500).json({
+            error: 'Login failed'
+        });
+    }
+});
+
+
+
 
 // API: FIND ARTIST
 app.get('/api/artists/by-slug/:slug', async (req, res) => {
@@ -288,8 +426,8 @@ app.get('/api/canvas/:key', async (req, res) => {
     }
 });
 
-// SAVE AN ARTIST CANVAS
-app.put('/api/canvas/:key', async (req, res) => {
+// SAVE AN ARTIST CANVAS PROTECTED 
+app.put('/api/canvas/:key', requireArtistCanvasAccess, async (req, res) => {
     try {
         const key = req.params.key;
         const canvas = req.body.canvas;

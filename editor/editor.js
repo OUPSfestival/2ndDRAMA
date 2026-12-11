@@ -107,7 +107,10 @@ function save() {
         try {
             const response = await fetch(`${API}/canvas/${projectKey}`, {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${artistAccessToken}`
+         },
                 body: JSON.stringify({
                     canvas: canvasData
                 })
@@ -146,10 +149,17 @@ async function loadProject(p, updateURL = true) {
 
     const isPreview = !location.pathname.endsWith("/edit");
 
+    const hasAccess = isPreview || !!artistAccessToken;
+
+if (!hasAccess) {
+    canvas.selection = false;
+    canvas.skipTargetFind = true;
+}
+
     document.body.classList.toggle("preview", isPreview);
 
     document.querySelector("#toolbar").style.display =
-        isPreview ? "none" : "flex";
+    (isPreview || !artistAccessToken) ? "none" : "flex";
 
     canvas.selection = !isPreview;
     canvas.skipTargetFind = isPreview;
@@ -608,9 +618,17 @@ init().catch(err => {
 });
 
 
+
 // OUPS EDITOR PASSWORD
 
 let editorUnlocked = false;
+let artistAccessToken = null;
+
+const artistId = location.pathname.match(/-(\d+)\/edit$/)?.[1];
+
+if (artistId) {
+    artistAccessToken = sessionStorage.getItem(`artistToken-${artistId}`);
+}
 
 const passwordForm = document.getElementById("passwordForm");
 const passwordScreen = document.getElementById("passwordScreen");
@@ -626,36 +644,55 @@ if (passwordForm) {
         e.preventDefault();
 
         const password = document.getElementById("editorPassword").value;
+        const errorElement = document.getElementById("passwordError");
+
+        errorElement.textContent = "Checking...";
 
         try {
             const id = location.pathname.match(/-(\d+)\/edit$/)?.[1];
 
-            const response = await fetch(`${API}/events/${id}`);
-            if (!response.ok) throw new Error("Artist not found");
+            if (!id) throw new Error("Artist ID not found");
 
-            const artist = await response.json();
+            const response = await fetch(`${API}/artist-login`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    id: Number(id),
+                    password: password
+                })
+            });
 
-            const expectedPassword =
-                artist.id +
-                artist.artist_name.trim().slice(0, 2).toUpperCase() +
-                "_#2";
+            const result = await response.json();
 
-            if (password === expectedPassword) {
-                editorUnlocked = true;
-                passwordScreen.style.display = "none";
-                document.getElementById("editorPassword").value = "";
-            } else {
-                document.getElementById("passwordError").textContent =
-                    "Wrong password!";
+            if (!response.ok || !result.token) {
+                throw new Error("Wrong password!");
             }
 
+            artistAccessToken = result.token;
+            sessionStorage.setItem(
+                `artistToken-${id}`,
+                artistAccessToken
+            );
+
+            editorUnlocked = true;
+
+            passwordScreen.style.display = "none";
+            document.getElementById("editorPassword").value = "";
+            errorElement.textContent = "";
+
         } catch (error) {
-            document.getElementById("passwordError").textContent =
-                "Could not verify password.";
+            errorElement.textContent =
+                error.message === "Wrong password!"
+                    ? "Wrong password!"
+                    : "Could not verify password.";
+
+            console.error(error);
         }
     });
 }
-   
+
 
 
 
