@@ -273,7 +273,8 @@ const loadTask = canvasLoadQueue.catch(() => {}).then(async () => {
         undoStack = [JSON.stringify(canvas.toJSON())];
         redoStack = [];
 
-        document.querySelector("#pageName").textContent = eventText;
+const pageName = document.querySelector("#pageName");
+if (pageName) pageName.textContent = eventText;
 
         document.querySelector("#eventDate").textContent =
             p.event_date

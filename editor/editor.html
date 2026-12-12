@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -24,14 +25,11 @@
     <div id="passwordError"></div>
   </div>
 </div>
-  
-
 
 <header>
     <a href="/" class="logo">OUPS!</a>
+    <span id="status">LOADING...</span>
 </header>
-
-
 
 
 <main>
@@ -45,64 +43,55 @@
     </div>
 
     <div id="projects"></div>
-</aside>
+  </aside>
 
-<section class="workspace">
-
-    <div class="page-info">
-        <span id="pageName">PAGE 01</span>
-    </div>
+  <section class="workspace">
 
     <div id="canvasScroll">
-        <canvas id="canvas"></canvas>
+      <canvas id="canvas"></canvas>
     </div>
 
     <nav id="toolbar">
 
-        <button data-tool="select">SELECT</button>
-        <button id="image">IMAGE</button>
-        <button data-tool="draw">DRAW</button>
+      <button data-tool="select">SELECT</button>
+      <button id="image">IMAGE</button>
+      <button data-tool="draw">DRAW</button>
 
-        <span class="separator">•</span>
+      <span class="separator">•</span>
 
-        <button data-tool="text">TEXT</button>
-        <button id="bold"><b>B</b></button>
-        <button id="italic"><i>I</i></button>
-        <button id="underline"><u>U</u></button>
+      <button data-tool="text">TEXT</button>
+      <button id="bold"><b>B</b></button>
+      <button id="italic"><i>I</i></button>
+      <button id="underline"><u>U</u></button>
 
-        <input type="number" id="fontSize" value="32" min="6" max="200" title="Font size">
+      <input type="number" id="fontSize" value="32" min="6" max="200" title="Font size">
 
-        <div id="fontSizeOptions">
-            <div>8</div><div>10</div><div>12</div>
-            <div>14</div><div>16</div><div>18</div>
-            <div>20</div><div>24</div><div>28</div>
-            <div>32</div><div>36</div><div>48</div>
-            <div>60</div><div>72</div><div>96</div>
-            <div>120</div><div>150</div><div>200</div>
-        </div>
+      <div id="fontSizeOptions">
+        <div>8</div><div>10</div><div>12</div>
+        <div>14</div><div>16</div><div>18</div>
+        <div>20</div><div>24</div><div>28</div>
+        <div>32</div><div>36</div><div>48</div>
+        <div>60</div><div>72</div><div>96</div>
+        <div>120</div><div>150</div><div>200</div>
+      </div>
 
-        <span class="separator">•</span>
+      <span class="separator">•</span>
 
-        <button id="colourButton" type="button">COLOR</button>
-        <input type="color" id="colour" value="#111111" hidden>
+      <button id="colourButton" type="button">COLOR</button>
+      <input type="color" id="colour" value="#111111" hidden>
 
-        <span class="separator">•</span>
+      <span class="separator">•</span>
 
-        <button id="undo">UNDO</button>
-        <button id="redo">REDO</button>
-        <button id="delete">DELETE</button>
+      <button id="undo">UNDO</button>
+      <button id="redo">REDO</button>
+      <button id="delete">DELETE</button>
 
     </nav>
 
-    <div class="page-info">
-        <span id="pageName">PAGE 01</span>
-    </div>
-
-</section>
+  </section>
 </main>
 
 <input type="file" id="upload" accept="image/*,.gif" hidden>
-
 
 <script src="editor.js"></script>
 
@@ -113,5 +102,4 @@
 </div>
 
 </body>
-
 </html>
