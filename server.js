@@ -279,6 +279,8 @@ app.get('/api/health', async (req, res) => {
 });
 
 // Get all events
+
+// GET ALL EVENTS - OPTIMIZED
 app.get('/api/events', async (req, res) => {
     try {
         const events = await sql`
@@ -288,19 +290,27 @@ app.get('/api/events', async (req, res) => {
                 TO_CHAR(event_date, 'YYYY-MM-DD') AS event_date,
                 event_time,
                 latitude,
-                longitude,
-                created_at
+                longitude
             FROM events
             ORDER BY event_date, event_time
         `;
 
+        res.setHeader(
+            'Cache-Control',
+            'public, max-age=15, stale-while-revalidate=30'
+        );
+
         res.json(events);
 
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Could not load events' });
+        console.error('LOAD EVENTS ERROR:', error);
+
+        res.status(500).json({
+            error: 'Could not load events'
+        });
     }
 });
+
 
 // GET ONE EVENT
 app.get('/api/events/:id', async (req, res) => {

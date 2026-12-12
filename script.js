@@ -24,8 +24,9 @@ const cancelButton = document.getElementById('cancel-button');
 const unlocatedList = document.getElementById('unlocated-list');
 
 let selectedLocation = null;
+let currentEvents = [];
 
-// Prevent duplicate markers
+// MARKER LAYER
 const markerLayer = L.layerGroup().addTo(map);
 
 
@@ -114,13 +115,13 @@ function addEventMarker(event) {
 // RENDER ALL EVENTS
 function renderEvents(events) {
 
-    // Clear previous markers and names
+    currentEvents = events;
+
     markerLayer.clearLayers();
 
     const locatedEvents = [];
     const unlocatedEvents = [];
 
-    // Separate events
     for (const event of events) {
 
         if (event.latitude == null || event.longitude == null) {
@@ -130,25 +131,25 @@ function renderEvents(events) {
         }
     }
 
-    // Sort only the unlocated artists
+    // Sort artists without coordinates
     unlocatedEvents.sort((a, b) =>
         a.artist_name.localeCompare(b.artist_name)
     );
 
-    // Build the right-side list in memory
-    const listFragment = document.createDocumentFragment();
+    // Create artist list efficiently
+    const fragment = document.createDocumentFragment();
 
     for (const event of unlocatedEvents) {
 
         const item = document.createElement('div');
         item.textContent = event.artist_name;
 
-        listFragment.appendChild(item);
+        fragment.appendChild(item);
     }
 
-    unlocatedList.replaceChildren(listFragment);
+    unlocatedList.replaceChildren(fragment);
 
-    // Create all map markers
+    // Create map markers
     for (const event of locatedEvents) {
         addEventMarker(event);
     }
@@ -174,12 +175,13 @@ async function loadEvents() {
 
         console.error('EVENT LOADING ERROR:', error);
 
-        unlocatedList.textContent = 'Could not load festival events. Please refresh the page.';
+        unlocatedList.textContent =
+            'Could not load festival events. Please refresh the page.';
     }
 }
 
 
-// MAP DOUBLE CLICK - OPEN REGISTRATION
+// MAP DOUBLE CLICK
 map.on('dblclick', function(event) {
 
     selectedLocation = event.latlng;
@@ -228,8 +230,13 @@ form.addEventListener('submit', async function(event) {
             throw new Error('Could not save event');
         }
 
-        // Reload the complete list to keep everything consistent
-        await loadEvents();
+        const savedEvent = await response.json();
+
+        // Update the page without downloading all events again
+        renderEvents([
+            ...currentEvents,
+            savedEvent
+        ]);
 
         popup.classList.add('hidden');
 
