@@ -273,3 +273,31 @@ cancelButton.addEventListener('click', function() {
 
 // INITIAL LOAD
 loadEvents();
+
+
+
+// INFORMATION MENU
+
+const menuButton = document.getElementById("menu-button");
+const infoPanel = document.getElementById("info-panel");
+const closeMenu = document.getElementById("close-menu");
+
+function openMenu() {
+    infoPanel.classList.remove("hidden");
+    menuButton.setAttribute("aria-expanded", "true");
+}
+
+function hideMenu() {
+    infoPanel.classList.add("hidden");
+    menuButton.setAttribute("aria-expanded", "false");
+}
+
+menuButton.addEventListener("click", openMenu);
+
+closeMenu.addEventListener("click", hideMenu);
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        hideMenu();
+    }
+});
