@@ -27,13 +27,8 @@ header {
     z-index: 100;
 }
 
-.logo {
-    font-family: Arial, sans-serif;
-    font-size: 25px;
-    font-weight: bold;
-    letter-spacing: -1.5px;
-    color: white;
-    text-decoration: none;
+header .logo {
+    display: none;
 }
 
 /* TOOLBAR */
@@ -199,16 +194,19 @@ aside label {
 
 
 
+
 /* WORKSPACE */
 .workspace {
     flex: 1;
     min-width: 0;
+    height: 100dvh;
     background: #000;
     display: flex;
     flex-direction: column;
     padding: 0;
 }
 
+/* CANVAS */
 #canvasScroll {
     flex: 1;
     min-height: 0;
@@ -224,14 +222,22 @@ aside label {
     max-width: 100%;
 }
 
+/* PAGE INFORMATION */
+.page-info {
+    flex-shrink: 0;
+    color: #999;
+    padding: 4px 12px;
+    font-size: 11px;
+}
+
 /* BOTTOM TOOLBAR */
 #toolbar {
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-wrap: wrap;
     gap: 8px;
-    white-space: nowrap;
     min-height: 48px;
     padding: 5px;
     background: #181818;
@@ -240,14 +246,6 @@ aside label {
     z-index: 1000;
 }
 
-.page-info {
-    display: flex;
-    justify-content: flex-start;
-    color: #999;
-    padding: 4px 12px;
-    flex-shrink: 0;
-    font-size: 11px;
-}
 
 
 /* PREVIEW */
