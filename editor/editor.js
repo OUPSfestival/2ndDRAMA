@@ -175,6 +175,7 @@ if (!hasAccess) {
     redoStack = [];
 
     document.querySelector("#status").textContent = "LOADING...";
+    
 
     try {
 
@@ -297,6 +298,8 @@ const loadTask = canvasLoadQueue.catch(() => {}).then(async () => {
         );
 
         document.querySelector("#status").textContent = "SAVED ✓";
+        document.querySelector("#status").style.color = "#35d06a";
+
 
     } catch (error) {
         if (loadId !== projectLoadId) return;
@@ -704,6 +707,8 @@ if (passwordForm) {
 
                 // Update status
                 document.querySelector("#status").textContent = "SAVED ✓";
+                document.querySelector("#status").style.color = "#35d06a";
+
 
                 document.getElementById("editorPassword").value = "";
                 errorElement.textContent = "";
