@@ -279,8 +279,8 @@ loadEvents();
 // INFORMATION MENU
 
 const menuButton = document.getElementById("menu-button");
-const infoPanel = document.getElementById("info-panel");
-const closeMenu = document.getElementById("close-menu");
+const infoPanel = document.getElementById("menu-panel");
+const closeMenu = document.getElementById("menu-close");
 
 function openMenu() {
     infoPanel.classList.remove("hidden");
@@ -293,7 +293,6 @@ function hideMenu() {
 }
 
 menuButton.addEventListener("click", openMenu);
-
 closeMenu.addEventListener("click", hideMenu);
 
 document.addEventListener("keydown", function(event) {
