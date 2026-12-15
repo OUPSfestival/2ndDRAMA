@@ -261,17 +261,18 @@ const loadTask = canvasLoadQueue.catch(() => {}).then(async () => {
         startGifAnimation();
 
         canvas.selection = !isPreview;
-        canvas.skipTargetFind = isPreview;
+        canvas.skipTargetFind = false;
 
         canvas.forEachObject(obj => {
-            obj.selectable = !isPreview;
-            obj.evented = !isPreview;
-            obj.lockMovementX = isPreview;
-            obj.lockMovementY = isPreview;
-            obj.lockRotation = isPreview;
-            obj.lockScalingX = isPreview;
-            obj.lockScalingY = isPreview;
-        });
+    obj.selectable = !isPreview;
+    obj.evented = true;
+
+    obj.lockMovementX = isPreview;
+    obj.lockMovementY = isPreview;
+    obj.lockRotation = isPreview;
+    obj.lockScalingX = isPreview;
+    obj.lockScalingY = isPreview;
+    });
 
         const eventText = [
             p.event_date
