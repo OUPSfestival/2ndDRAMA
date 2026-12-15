@@ -323,23 +323,31 @@ if (pageName) pageName.textContent = eventText;
 
 
 function renderProjects() {
-  const list = document.querySelector("#projects");
-  list.innerHTML = "";
+    const list = document.querySelector("#projects");
+    list.innerHTML = "";
 
-  projects.forEach(p => {
-    const row = document.createElement("div");
-    row.className = "project-row";
+    const loggedInArtistId = artistAccessToken
+        ? Number(location.pathname.match(/-(\d+)\/edit$/)?.[1])
+        : null;
 
-    const el = document.createElement("div");
-    el.className = "project";
-    el.dataset.id = p.id;
-    el.textContent = p.artist_name;
+    const visibleProjects = loggedInArtistId
+        ? projects.filter(p => Number(p.id) === loggedInArtistId)
+        : projects;
 
-    el.onclick = () => loadProject(p);
+    visibleProjects.forEach(p => {
+        const row = document.createElement("div");
+        row.className = "project-row";
 
-    row.append(el);
-    list.append(row);
-  });
+        const el = document.createElement("div");
+        el.className = "project";
+        el.dataset.id = p.id;
+        el.textContent = p.artist_name;
+
+        el.onclick = () => loadProject(p);
+
+        row.append(el);
+        list.append(row);
+    });
 }
 
 
@@ -689,6 +697,8 @@ if (passwordForm) {
             );
 
             editorUnlocked = true;
+            renderProjects();
+
 
                 // Hide password screen
                 passwordScreen.style.display = "none";
