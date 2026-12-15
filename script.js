@@ -102,9 +102,10 @@ function addEventMarker(event) {
                 <span>${escapeHTML(event.artist_name)}</span>
             </div>
 
-            <button onclick="window.location.href='/2ndDRAMA/project/${artistSlug}'">
-                Open artist page
-            </button>
+            <button style="background: #d5bb16; color: #111;"
+        onclick="window.location.href='/2ndDRAMA/project/${artistSlug}'">
+    Open artist page
+</button>
         </div>
     `);
 
