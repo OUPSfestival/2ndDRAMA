@@ -239,10 +239,8 @@ const loadTask = canvasLoadQueue.catch(() => {}).then(async () => {
         canvas.backgroundColor = "#e8e6dd";
 
         if (result.canvas) {
-            await new Promise(resolve => {
-                canvas.loadFromJSON(result.canvas, resolve);
-            });
-        }
+    await canvas.loadFromJSON(result.canvas);
+}
 
         canvas.renderAll();
 
