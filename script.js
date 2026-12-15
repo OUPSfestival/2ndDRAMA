@@ -305,3 +305,14 @@ document.addEventListener("keydown", function(event) {
         menuButton.setAttribute("aria-expanded", "false");
     }
 });
+
+
+window.addEventListener("resize", () => {
+    map.invalidateSize();
+});
+
+window.addEventListener("orientationchange", () => {
+    setTimeout(() => {
+        map.invalidateSize();
+    }, 300);
+});
