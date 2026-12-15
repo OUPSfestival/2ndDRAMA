@@ -276,11 +276,12 @@ loadEvents();
 
 
 
+
 // INFORMATION MENU
 
 const menuButton = document.getElementById("menu-button");
-const infoPanel = document.getElementById("menu-panel");
-const closeMenu = document.getElementById("menu-close");
+const infoPanel = document.getElementById("info-panel");
+const closeMenu = document.getElementById("close-menu");
 
 function openMenu() {
     infoPanel.classList.remove("hidden");
