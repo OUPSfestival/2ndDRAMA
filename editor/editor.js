@@ -743,40 +743,45 @@ if (passwordForm) {
 
 
 
-document.querySelector("#linkButton").onclick = () => {
+document.querySelector("#linkButton").addEventListener("click", () => {
     const obj = canvas.getActiveObject();
 
     if (!obj || obj.type !== "i-text") {
-        alert("Please select a text object first.");
+        alert("Select a text object first.");
         return;
     }
 
-    const currentLink = obj.link || "";
-    const url = prompt("Paste your link:", currentLink);
+    const url = prompt("Enter URL:", obj.link || "https://");
 
     if (url === null) return;
 
-    const cleanedUrl = url.trim();
+    const cleaned = url.trim();
 
-    if (cleanedUrl && !/^https?:\/\//i.test(cleanedUrl)) {
-        obj.link = "https://" + cleanedUrl;
+    if (!cleaned) {
+        delete obj.link;
     } else {
-        obj.link = cleanedUrl || null;
+        obj.set("link", /^https?:\/\//i.test(cleaned)
+            ? cleaned
+            : "https://" + cleaned);
     }
 
+    canvas.fire("object:modified", { target: obj });
     canvas.renderAll();
-    snapshot();
-};
+});
 
 
 
-canvas.on("mouse:down", opt => {
+canvas.on("mouse:up", opt => {
     if (!document.body.classList.contains("preview")) return;
 
     const obj = opt.target;
 
-    if (obj?.link) {
-        window.open(obj.link, "_blank", "noopener,noreferrer");
+    if (!obj || !obj.link) return;
+
+    const url = obj.link;
+
+    if (/^https?:\/\//i.test(url)) {
+        window.open(url, "_blank", "noopener,noreferrer");
     }
 });
 
