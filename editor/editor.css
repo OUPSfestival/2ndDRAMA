@@ -273,12 +273,13 @@ body.preview aside {
     display: block;
 }
 
-body.preview #status {
-    display: none;
-}
-
 body.preview #canvasScroll {
     background: #000;
+}
+
+#status {
+    margin-left: auto;
+    text-align: right;
 }
 
 /* PASSWORD SCREEN */
