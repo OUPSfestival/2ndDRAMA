@@ -42,10 +42,14 @@ const canvas = new fabric.Canvas("canvas", {
 });
 
 // Enable saving custom link properties
-fabric.FabricObject.customProperties = [
-    ...(fabric.FabricObject.customProperties || []),
-    "link"
-];
+fabric.Object.prototype.toObject = (function (toObject) {
+    return function (propertiesToInclude) {
+        return toObject.call(this, [
+            ...(propertiesToInclude || []),
+            "link"
+        ]);
+    };
+})(fabric.Object.prototype.toObject);
 
 
 let gifAnimation;
