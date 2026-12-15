@@ -41,6 +41,13 @@ const canvas = new fabric.Canvas("canvas", {
   selection: true
 });
 
+// Enable saving custom link properties
+fabric.FabricObject.customProperties = [
+    ...(fabric.FabricObject.customProperties || []),
+    "link"
+];
+
+
 let gifAnimation;
 
 function animateGifs() {
@@ -752,7 +759,9 @@ if (passwordForm) {
 
 
 
+// ADD LINK
 document.querySelector("#linkButton").addEventListener("click", () => {
+
     const obj = canvas.getActiveObject();
 
     if (!obj || obj.type !== "i-text") {
@@ -766,32 +775,28 @@ document.querySelector("#linkButton").addEventListener("click", () => {
 
     const cleaned = url.trim();
 
-    if (!cleaned) {
-        delete obj.link;
-    } else {
-        obj.set("link", /^https?:\/\//i.test(cleaned)
-            ? cleaned
-            : "https://" + cleaned);
-    }
+    obj.set("link", cleaned
+        ? (/^https?:\/\//i.test(cleaned) ? cleaned : "https://" + cleaned)
+        : null
+    );
 
-    canvas.fire("object:modified", { target: obj });
     canvas.renderAll();
+    snapshot();
+
 });
 
 
-
+// OPEN LINK IN PREVIEW
 canvas.on("mouse:up", opt => {
+
     if (!document.body.classList.contains("preview")) return;
 
     const obj = opt.target;
 
     if (!obj || !obj.link) return;
 
-    const url = obj.link;
+    window.open(obj.link, "_blank", "noopener,noreferrer");
 
-    if (/^https?:\/\//i.test(url)) {
-        window.open(url, "_blank", "noopener,noreferrer");
-    }
 });
 
 
