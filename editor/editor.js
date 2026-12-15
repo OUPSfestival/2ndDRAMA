@@ -63,8 +63,8 @@ function startGifAnimation() {
 }
 
 canvas.setDimensions({
-  width: Math.min(scroll.clientWidth, 1100),
-  height: 1800
+    width: scroll.clientWidth,
+    height: window.innerHeight
 });
 canvas.backgroundColor = "#e8e6dd";
 canvas.renderAll();
