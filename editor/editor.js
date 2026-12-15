@@ -164,7 +164,7 @@ if (!hasAccess) {
     (isPreview || !artistAccessToken) ? "none" : "flex";
 
     canvas.selection = !isPreview;
-    canvas.skipTargetFind = isPreview;
+    canvas.skipTargetFind = false;
     canvas.isDrawingMode = false;
     canvas.discardActiveObject();
 

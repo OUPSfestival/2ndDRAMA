@@ -278,8 +278,8 @@ body.preview #canvasScroll {
 }
 
 #status {
-    margin-left: auto;
     text-align: right;
+    margin-left: 0;
 }
 
 /* PASSWORD SCREEN */
