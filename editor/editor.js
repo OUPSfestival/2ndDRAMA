@@ -147,6 +147,7 @@ let canvasLoadQueue = Promise.resolve();
 async function loadProject(p, updateURL = true) {
     const loadId = ++projectLoadId;
     current = p;
+    artistAccessToken = sessionStorage.getItem(`artistToken-${p.id}`);
 
     const isPreview = !location.pathname.endsWith("/edit");
 
