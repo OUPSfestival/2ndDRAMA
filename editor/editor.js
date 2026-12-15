@@ -119,7 +119,7 @@ const canvasData = canvas.toJSON(["link"]);
             if (!response.ok) throw new Error("Save failed");
 
             if (current?.canvas_key === projectKey) {
-            document.querySelector("#status").textContent = "SAVED ✓";
+            document.querySelector("#status").textContent = "SAVED";
             document.querySelector("#status").style.color = "#35d06a";
             }
 
@@ -305,7 +305,7 @@ if (pageName) pageName.textContent = eventText;
             el.classList.toggle("active", el.dataset.id === String(p.id))
         );
 
-        document.querySelector("#status").textContent = "SAVED ✓";
+        document.querySelector("#status").textContent = "SAVED";
         document.querySelector("#status").style.color = "#35d06a";
 
 
@@ -723,7 +723,7 @@ if (passwordForm) {
                 canvas.renderAll();
 
                 // Update status
-                document.querySelector("#status").textContent = "SAVED ✓";
+                document.querySelector("#status").textContent = "SAVED";
                 document.querySelector("#status").style.color = "#35d06a";
 
 
