@@ -73,6 +73,12 @@ canvas.setDimensions({
     width: scroll.clientWidth,
     height: window.innerHeight
 });
+console.log("CANVAS SIZE:", {
+    width: scroll.clientWidth,
+    height: window.innerHeight
+});
+
+
 canvas.backgroundColor = "#e8e6dd";
 canvas.renderAll();
 
@@ -163,30 +169,34 @@ async function loadProject(p, updateURL = true) {
         lastCenter = null;
         lastTouch = null;
 
-    artistAccessToken = sessionStorage.getItem(`artistToken-${p.id}`);
 
-    const isPreview = !location.pathname.endsWith("/edit");
 
-    const hasAccess = isPreview || !!artistAccessToken;
+artistAccessToken = sessionStorage.getItem(`artistToken-${p.id}`);
 
-if (!hasAccess) {
-    canvas.selection = false;
-    canvas.skipTargetFind = true;
+const isPreview = !location.pathname.endsWith("/edit");
+const hasAccess = !!artistAccessToken;
+
+if (updateURL) {
+    updateProjectURL(p, !isPreview);
 }
 
-    document.body.classList.toggle("preview", isPreview);
 
-    document.querySelector("#toolbar").style.display =
-    (isPreview || !artistAccessToken) ? "none" : "flex";
 
-    canvas.selection = !isPreview;
-    canvas.skipTargetFind = false;
-    canvas.isDrawingMode = false;
-    canvas.discardActiveObject();
+document.body.classList.toggle("preview", isPreview);
 
-    if (updateURL) {
-        updateProjectURL(p, !isPreview);
-    }
+// Toolbar visibility
+document.querySelector("#toolbar").style.display =
+    (!isPreview && hasAccess) ? "flex" : "none";
+
+// Canvas interaction
+canvas.selection = !isPreview && hasAccess;
+canvas.skipTargetFind = isPreview || !hasAccess;
+
+canvas.isDrawingMode = false;
+canvas.discardActiveObject();
+
+
+
 
     undoStack = [];
     redoStack = [];
@@ -258,18 +268,22 @@ const loadTask = canvasLoadQueue.catch(() => {}).then(async () => {
 
         startGifAnimation();
 
-        canvas.selection = !isPreview;
-        canvas.skipTargetFind = false;
+    const canEdit = !isPreview && !!artistAccessToken;
 
-        canvas.forEachObject(obj => {
-            obj.selectable = !isPreview;
-            obj.evented = !isPreview;
-            obj.lockMovementX = isPreview;
-            obj.lockMovementY = isPreview;
-            obj.lockRotation = isPreview;
-            obj.lockScalingX = isPreview;
-            obj.lockScalingY = isPreview;
-        });
+canvas.selection = canEdit;
+canvas.skipTargetFind = !canEdit;
+
+canvas.forEachObject(obj => {
+    obj.selectable = canEdit;
+    obj.evented = canEdit;
+    obj.lockMovementX = !canEdit;
+    obj.lockMovementY = !canEdit;
+    obj.lockRotation = !canEdit;
+    obj.lockScalingX = !canEdit;
+    obj.lockScalingY = !canEdit;
+});
+
+canvas.renderAll();
 
         const eventText = [
             p.event_date
@@ -607,9 +621,10 @@ document.addEventListener("keydown", e => {
 canvas.freeDrawingBrush.width = 2;
 canvas.freeDrawingBrush.color = "#111111";
 
-if (!location.pathname.endsWith('/edit')) {
-  document.body.classList.add('preview');
-}
+document.body.classList.toggle(
+    "preview",
+    !location.pathname.endsWith("/edit")
+);
 
 window.addEventListener("popstate", async () => {
     const match = location.pathname.match(/\/project\/([^/]+)/);
@@ -621,27 +636,9 @@ window.addEventListener("popstate", async () => {
     if (selected) {
         await loadProject(selected, false);
     }
-
-    const isPreview = !location.pathname.endsWith("/edit");
-
-    document.body.classList.toggle("preview", isPreview);
-
-    canvas.selection = !isPreview;
-    canvas.skipTargetFind = isPreview;
-
-canvas.forEachObject(obj => {
-    obj.selectable = !isPreview;
-    obj.evented = !isPreview;
-    obj.lockMovementX = isPreview;
-    obj.lockMovementY = isPreview;
-    obj.lockRotation = isPreview;
-    obj.lockScalingX = isPreview;
-    obj.lockScalingY = isPreview;
 });
 
-    canvas.discardActiveObject();
-    canvas.renderAll();
-});
+
 
 
 
@@ -710,39 +707,26 @@ if (passwordForm) {
             );
 
             editorUnlocked = true;
+
+
+            passwordScreen.style.display = "none";
+
+            const project = projects.find(
+                p => String(p.id) === String(id)
+            );
+
+            if (!project) {
+                throw new Error("Artist project not found");
+            }
+
+            await loadProject(project, false);
+
             renderProjects();
 
-
-                // Hide password screen
-                passwordScreen.style.display = "none";
-
-                // Show editing tools
-                document.querySelector("#toolbar").style.display = "flex";
-
-                // Enable canvas editing
-                canvas.selection = true;
-                canvas.skipTargetFind = false;
-                canvas.isDrawingMode = false;
-
-                canvas.forEachObject(obj => {
-                    obj.selectable = true;
-                    obj.evented = true;
-                    obj.lockMovementX = false;
-                    obj.lockMovementY = false;
-                    obj.lockRotation = false;
-                    obj.lockScalingX = false;
-                    obj.lockScalingY = false;
-                });
-
-                canvas.renderAll();
-
-                // Update status
-                document.querySelector("#status").textContent = "SAVED";
-                document.querySelector("#status").style.color = "#35d06a";
+            document.getElementById("editorPassword").value = "";
+            errorElement.textContent = "";
 
 
-                document.getElementById("editorPassword").value = "";
-                errorElement.textContent = "";
 
         } catch (error) {
             errorElement.textContent =
