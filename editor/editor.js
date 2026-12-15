@@ -147,6 +147,15 @@ let canvasLoadQueue = Promise.resolve();
 async function loadProject(p, updateURL = true) {
     const loadId = ++projectLoadId;
     current = p;
+            // Reset zoom and position when opening a new project
+        canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
+        canvas.renderAll();
+
+        // Reset mobile touch gestures
+        lastDistance = 0;
+        lastCenter = null;
+        lastTouch = null;
+
     artistAccessToken = sessionStorage.getItem(`artistToken-${p.id}`);
 
     const isPreview = !location.pathname.endsWith("/edit");
@@ -908,7 +917,7 @@ canvasScroll.addEventListener("touchmove", e => {
         if (Math.abs(change - 1) >= 0.005) {
             const zoom = Math.min(
                 111,
-                Math.max(0.3, canvas.getZoom() * Math.pow(change, 0.8))
+                Math.max(0.05, canvas.getZoom() * Math.pow(change, 0.8))
             );
 
             const zoomCenter = new fabric.Point(
