@@ -139,13 +139,21 @@ function renderEvents(events) {
     // Create artist list efficiently
     const fragment = document.createDocumentFragment();
 
-    for (const event of unlocatedEvents) {
+   for (const event of unlocatedEvents) {
 
-        const item = document.createElement('div');
-        item.textContent = event.artist_name;
+    const item = document.createElement('a');
 
-        fragment.appendChild(item);
-    }
+    item.textContent = event.artist_name;
+
+    item.href = `/2ndDRAMA/project/${createArtistSlug(event)}`;
+
+    item.style.display = "block";
+    item.style.color = "white";
+    item.style.textDecoration = "none";
+    item.style.cursor = "pointer";
+
+    fragment.appendChild(item);
+}
 
     unlocatedList.replaceChildren(fragment);
 
