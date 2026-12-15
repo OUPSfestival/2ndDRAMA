@@ -81,7 +81,7 @@ function snapshot() {
   undoStack.push(JSON.stringify(canvas.toJSON()));
   if (undoStack.length > 50) undoStack.shift();
   redoStack = [];
-  current.data = canvas.toJSON();
+current.data = canvas.toJSON(["link"]);
   save();
 }
 
@@ -99,7 +99,7 @@ function save() {
     clearTimeout(saveTimer);
 
     const projectKey = current.canvas_key;
-    const canvasData = canvas.toJSON();
+const canvasData = canvas.toJSON(["link"]);
 
     document.querySelector("#status").textContent = "EDITING...";
 
@@ -495,10 +495,14 @@ document.addEventListener("click", e => {
 // EXISTING FONT SIZE FUNCTION
 document.querySelector("#fontSize").onchange = e => {
     const obj = canvas.getActiveObject();
+    const size = Number(e.target.value);
+
     if (obj?.type === "i-text") {
-        obj.set("fontSize", +e.target.value);
+        obj.set("fontSize", size);
         canvas.renderAll();
         snapshot();
+    } else {
+        canvas.freeDrawingBrush.width = size;
     }
 };
 
@@ -741,6 +745,53 @@ if (passwordForm) {
         }
     });
 }
+
+
+
+document.querySelector("#linkButton").onclick = () => {
+    const obj = canvas.getActiveObject();
+
+    if (!obj || obj.type !== "i-text") {
+        alert("Select a text first.");
+        return;
+    }
+
+    const url = prompt("Paste your link:");
+
+    if (!url) return;
+
+    const start = obj.selectionStart;
+    const end = obj.selectionEnd;
+
+    if (start === end) {
+        alert("Please select a word first.");
+        return;
+    }
+
+    obj.setSelectionStyles({
+        underline: true,
+        fill: "#1685df"
+    }, start, end);
+
+    obj.link = url;
+
+    canvas.renderAll();
+    snapshot();
+};
+
+canvas.on("mouse:down", function(opt) {
+    if (!document.body.classList.contains("preview")) return;
+
+    const obj = opt.target;
+
+    if (obj?.link) {
+        window.open(obj.link, "_blank", "noopener,noreferrer");
+    }
+});
+
+
+
+
 
 
 
