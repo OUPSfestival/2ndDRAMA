@@ -78,7 +78,7 @@ function snapshot() {
   if (restoring || document.body.classList.contains("preview")) return;
   if (!current) return;
 
-  undoStack.push(JSON.stringify(canvas.toJSON()));
+undoStack.push(JSON.stringify(canvas.toJSON(["link"])));
   if (undoStack.length > 50) undoStack.shift();
   redoStack = [];
 current.data = canvas.toJSON(["link"]);
@@ -277,7 +277,7 @@ const loadTask = canvasLoadQueue.catch(() => {}).then(async () => {
 
         canvas.renderAll();
 
-        undoStack = [JSON.stringify(canvas.toJSON())];
+undoStack = [JSON.stringify(canvas.toJSON(["link"]))];
         redoStack = [];
 
 const pageName = document.querySelector("#pageName");
@@ -458,16 +458,21 @@ document.querySelector("#colourButton").onclick = () => {
 
 
 document.querySelector("#colour").oninput = e => {
-  const obj = canvas.getActiveObject();
-  if (!obj) return;
-  if (obj.type === "path" || obj.type === "line") {
-    obj.set("stroke", e.target.value);
-  } else {
-    obj.set("fill", e.target.value);
-  }
-  canvas.freeDrawingBrush.color = e.target.value;
-  canvas.renderAll();
-  snapshot();
+    const obj = canvas.getActiveObject();
+    if (!obj) return;
+
+    if (obj.type === "i-text" && obj.selectionStart !== obj.selectionEnd) {
+        obj.setSelectionStyles({
+            fill: e.target.value
+        });
+    } else if (obj.type === "path" || obj.type === "line") {
+        obj.set("stroke", e.target.value);
+    } else {
+        obj.set("fill", e.target.value);
+    }
+
+    canvas.renderAll();
+    snapshot();
 };
 
 // FONT SIZE DROPDOWN
@@ -504,16 +509,6 @@ document.querySelector("#fontSize").onchange = e => {
     } else {
         canvas.freeDrawingBrush.width = size;
     }
-};
-
-
-document.querySelector("#fontSize").onchange = e => {
-  const obj = canvas.getActiveObject();
-  if (obj?.type === "i-text") {
-    obj.set("fontSize", +e.target.value);
-    canvas.renderAll();
-    snapshot();
-  }
 };
 
 function format(key, value) {
@@ -751,27 +746,10 @@ if (passwordForm) {
 document.querySelector("#linkButton").onclick = () => {
     const obj = canvas.getActiveObject();
 
-    if (!obj || obj.type !== "i-text") {
-        alert("Select a text first.");
-        return;
-    }
+    if (!obj || obj.type !== "i-text") return;
 
     const url = prompt("Paste your link:");
-
     if (!url) return;
-
-    const start = obj.selectionStart;
-    const end = obj.selectionEnd;
-
-    if (start === end) {
-        alert("Please select a word first.");
-        return;
-    }
-
-    obj.setSelectionStyles({
-        underline: true,
-        fill: "#1685df"
-    }, start, end);
 
     obj.link = url;
 
@@ -779,7 +757,7 @@ document.querySelector("#linkButton").onclick = () => {
     snapshot();
 };
 
-canvas.on("mouse:down", function(opt) {
+canvas.on("mouse:down", opt => {
     if (!document.body.classList.contains("preview")) return;
 
     const obj = opt.target;
