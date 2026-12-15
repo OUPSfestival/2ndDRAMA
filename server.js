@@ -415,8 +415,13 @@ app.get('/api/canvases', async (req, res) => {
 
 
 // LOAD AN ARTIST CANVAS
-app.get('/api/canvas/:key', async (req, res) => {
-    try {
+app.get('/api/canvas/:key', (req, res, next) => {
+    if (req.query.preview === 'true') {
+        return next();
+    }
+
+    requireArtistCanvasAccess(req, res, next);
+}, async (req, res) => {    try {
         const key = req.params.key;
 
         if (!/^event-\d+$/.test(key)) {

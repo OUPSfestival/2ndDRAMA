@@ -183,8 +183,14 @@ if (!hasAccess) {
         console.log("PROJECT:", p.artist_name);
         console.log("ID:", p.id);
         console.log("CANVAS KEY:", p.canvas_key);
-        const response = await fetch(`${API}/canvas/${p.canvas_key}`);
-
+const response = await fetch(
+    `${API}/canvas/${p.canvas_key}${isPreview ? '?preview=true' : ''}`,
+    {
+        headers: !isPreview && artistAccessToken
+            ? { "Authorization": `Bearer ${artistAccessToken}` }
+            : {}
+    }
+);
         if (!response.ok) {
             throw new Error("Could not load canvas");
         }
