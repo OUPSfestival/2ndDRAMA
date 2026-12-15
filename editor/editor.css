@@ -282,6 +282,10 @@ body.preview #canvasScroll {
     margin-left: 0;
 }
 
+body.preview #status {
+    display: none !important;
+}
+
 /* PASSWORD SCREEN */
 #passwordScreen {
     position: fixed;
