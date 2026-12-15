@@ -284,28 +284,24 @@ loadEvents();
 
 
 
-
 // INFORMATION MENU
 
 const menuButton = document.getElementById("menu-button");
 const infoPanel = document.getElementById("info-panel");
-const closeMenu = document.getElementById("close-menu");
 
-function openMenu() {
-    infoPanel.classList.remove("hidden");
-    menuButton.setAttribute("aria-expanded", "true");
+function toggleMenu() {
+    const isOpen = !infoPanel.classList.contains("hidden");
+
+    infoPanel.classList.toggle("hidden");
+
+    menuButton.setAttribute("aria-expanded", String(!isOpen));
 }
 
-function hideMenu() {
-    infoPanel.classList.add("hidden");
-    menuButton.setAttribute("aria-expanded", "false");
-}
-
-menuButton.addEventListener("click", openMenu);
-closeMenu.addEventListener("click", hideMenu);
+menuButton.addEventListener("click", toggleMenu);
 
 document.addEventListener("keydown", function(event) {
     if (event.key === "Escape") {
-        hideMenu();
+        infoPanel.classList.add("hidden");
+        menuButton.setAttribute("aria-expanded", "false");
     }
 });
