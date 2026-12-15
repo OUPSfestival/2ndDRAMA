@@ -746,16 +746,29 @@ if (passwordForm) {
 document.querySelector("#linkButton").onclick = () => {
     const obj = canvas.getActiveObject();
 
-    if (!obj || obj.type !== "i-text") return;
+    if (!obj || obj.type !== "i-text") {
+        alert("Please select a text object first.");
+        return;
+    }
 
-    const url = prompt("Paste your link:");
-    if (!url) return;
+    const currentLink = obj.link || "";
+    const url = prompt("Paste your link:", currentLink);
 
-    obj.link = url;
+    if (url === null) return;
+
+    const cleanedUrl = url.trim();
+
+    if (cleanedUrl && !/^https?:\/\//i.test(cleanedUrl)) {
+        obj.link = "https://" + cleanedUrl;
+    } else {
+        obj.link = cleanedUrl || null;
+    }
 
     canvas.renderAll();
     snapshot();
 };
+
+
 
 canvas.on("mouse:down", opt => {
     if (!document.body.classList.contains("preview")) return;
