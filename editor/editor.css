@@ -58,18 +58,6 @@ aside .logo {
     color: #35d06a;
 }
 
-body.preview #status {
-    display: none !important;
-}
-
-/* TOOLBAR */
-#toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    white-space: nowrap;
-}
 
 button {
     color: #eee;
@@ -99,17 +87,7 @@ button {
     font-size: 16px;
 }
 
-#fontSize {
-    width: 48px;
-    padding: 5px;
-    background: transparent;
-    color: inherit;
-    border: 1px solid #777;
-    border-radius: 4px;
-    text-align: center;
-    font-family: Arial, sans-serif;
-    letter-spacing: -0.5px;
-}
+
 
 .font-picker {
     position: relative;
@@ -353,9 +331,7 @@ body.preview #status {
 
 
 
-#mobileEditorMessage {
-    display: none;
-}
+
 
 
 
