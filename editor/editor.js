@@ -751,25 +751,45 @@ document.querySelector("#linkButton").addEventListener("click", () => {
     const obj = canvas.getActiveObject();
 
     if (!obj || obj.type !== "i-text") {
-        alert("Select a text object first.");
+        alert("Select a word first.");
         return;
     }
 
-    const url = prompt("Enter URL:", obj.link || "https://");
+    const start = obj.selectionStart;
+    const end = obj.selectionEnd;
+
+    if (start === end) {
+        alert("Highlight the word you want to link first.");
+        return;
+    }
+
+    const url = prompt("Enter URL:", "https://");
 
     if (url === null) return;
 
     const cleaned = url.trim();
 
-    obj.set("link", cleaned
-        ? (/^https?:\/\//i.test(cleaned) ? cleaned : "https://" + cleaned)
-        : null
-    );
+    if (!cleaned) return;
+
+    const validUrl = /^https?:\/\//i.test(cleaned)
+        ? cleaned
+        : "https://" + cleaned;
+
+    obj.setSelectionStyles({
+        link: validUrl,
+        underline: true
+    }, start, end);
+
+    obj.set("dirty", true);
 
     canvas.renderAll();
     snapshot();
 
+    canvas.discardActiveObject();
+    canvas.renderAll();
 });
+
+
 
 
 // OPEN LINK IN PREVIEW
@@ -779,11 +799,31 @@ canvas.on("mouse:up", opt => {
 
     const obj = opt.target;
 
-    if (!obj || !obj.link) return;
+    if (!obj || obj.type !== "i-text") return;
 
-    window.open(obj.link, "_blank", "noopener,noreferrer");
+    const pointer = canvas.getPointer(opt.e);
+
+    const localPointer = obj.toLocalPoint(
+        new fabric.Point(pointer.x, pointer.y),
+        "left",
+        "top"
+    );
+
+    const index = obj.getIndexFromPoint(
+        localPointer.x,
+        localPointer.y
+    );
+
+    const styles = obj.getSelectionStyles(index, index + 1);
+
+    const url = styles[0]?.link;
+
+    if (!url) return;
+
+    window.open(url, "_blank", "noopener,noreferrer");
 
 });
+
 
 
 
