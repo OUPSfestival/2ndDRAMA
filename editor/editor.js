@@ -57,9 +57,12 @@ sprayBrush.color = "#B9A3D6";
 
 
 // Enable saving custom link properties
-fabric.Text.prototype.toObject = (function (toObject) {
+fabric.Text.prototype.toObject = (function (originalToObject) {
     return function (propertiesToInclude) {
-        return toObject.call(this, propertiesToInclude);
+        return originalToObject.call(
+            this,
+            propertiesToInclude
+        );
     };
 })(fabric.Text.prototype.toObject);
 
@@ -818,13 +821,14 @@ if (passwordForm) {
 
 
 
+
 // ADD LINK
 document.querySelector("#linkButton").addEventListener("click", () => {
 
     const obj = canvas.getActiveObject();
 
     if (!obj || obj.type !== "i-text") {
-        alert("Select a word first.");
+        alert("Select a text object first.");
         return;
     }
 
@@ -838,29 +842,34 @@ document.querySelector("#linkButton").addEventListener("click", () => {
 
     const url = prompt("Enter URL:", "https://");
 
-    if (url === null) return;
+    if (!url) return;
 
-    const cleaned = url.trim();
+    const validUrl = /^https?:\/\//i.test(url.trim())
+        ? url.trim()
+        : "https://" + url.trim();
 
-    if (!cleaned) return;
+    // Get existing character styles
+    const styles = obj.getSelectionStyles(start, end);
 
-    const validUrl = /^https?:\/\//i.test(cleaned)
-        ? cleaned
-        : "https://" + cleaned;
-
+    // Apply link and underline to selected characters
     obj.setSelectionStyles({
         link: validUrl,
         underline: true
     }, start, end);
 
-    obj.set("dirty", true);
+    obj.dirty = true;
 
     canvas.renderAll();
+
+    // Save immediately with custom properties
+    current.data = canvas.toJSON(["link"]);
+
     snapshot();
 
-    canvas.discardActiveObject();
-    canvas.renderAll();
+    console.log("LINK APPLIED:", obj.getSelectionStyles(start, end));
+
 });
+
 
 
 
