@@ -272,11 +272,12 @@ const loadTask = canvasLoadQueue.catch(() => {}).then(async () => {
     const canEdit = !isPreview && !!artistAccessToken;
 
 canvas.selection = canEdit;
-canvas.skipTargetFind = !canEdit;
+canvas.skipTargetFind = false;
 
 canvas.forEachObject(obj => {
     obj.selectable = canEdit;
-    obj.evented = canEdit;
+    obj.evented = true;
+
     obj.lockMovementX = !canEdit;
     obj.lockMovementY = !canEdit;
     obj.lockRotation = !canEdit;
