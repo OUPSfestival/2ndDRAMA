@@ -67,26 +67,37 @@ fabric.Text.prototype.toObject = (function (originalToObject) {
 })(fabric.Text.prototype.toObject);
 
 
-let gifAnimation;
+
+let gifAnimation = null;
+
+function hasAnimatedGifs() {
+    return canvas.getObjects().some(obj => {
+        if (obj.type !== "image") return false;
+
+        const src = obj.getSrc?.() || obj.getElement?.()?.src || "";
+
+        return /^data:image\/gif/i.test(src) ||
+               /\.gif($|[?#])/i.test(src);
+    });
+}
 
 function animateGifs() {
-    const hasGifs = canvas.getObjects().some(obj =>
-        obj.type === "image" &&
-        /\.gif($|[?#])/i.test(obj.getSrc() || "")
-    );
-    if (!hasGifs) {
+    if (!hasAnimatedGifs()) {
         gifAnimation = null;
         return;
     }
+
     canvas.renderAll();
+
     gifAnimation = requestAnimationFrame(animateGifs);
 }
 
 function startGifAnimation() {
-    if (!gifAnimation) {
+    if (!gifAnimation && hasAnimatedGifs()) {
         animateGifs();
     }
 }
+
 
 canvas.setDimensions({
     width: scroll.clientWidth,
