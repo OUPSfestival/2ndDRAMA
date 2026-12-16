@@ -41,6 +41,21 @@ const canvas = new fabric.Canvas("canvas", {
   selection: true
 });
 
+// DRAWING BRUSHES
+
+const pencilBrush = new fabric.PencilBrush(canvas);
+pencilBrush.width = 2;
+pencilBrush.color = "#B9A3D6";
+
+const sprayBrush = new fabric.SprayBrush(canvas);
+sprayBrush.width = 25;
+sprayBrush.density = 20;
+sprayBrush.dotWidth = 2;
+sprayBrush.color = "#B9A3D6";
+
+
+
+
 // Enable saving custom link properties
 fabric.Text.prototype.toObject = (function (toObject) {
     return function (propertiesToInclude) {
@@ -417,9 +432,9 @@ async function init() {
 
 function addText() {
   const text = new fabric.IText("NEW TEXT", {
-    left: 100, top: 100,
-    fontSize: 32,
-    fill: "#dddddd",
+    left: 30, top: 30,
+    fontSize: 18,
+    fill: "#d8ccc0",
     fontFamily: "Arial"
   });
   canvas.add(text);
@@ -427,29 +442,41 @@ function addText() {
   canvas.renderAll();
 }
 
-function addRect() {
-  canvas.add(new fabric.Rect({
-    left: 100, top: 100,
-    width: 180, height: 120,
-    fill: "transparent",
-    stroke: "#111111",
-    strokeWidth: 2
-  }));
-}
+
 
 document.querySelectorAll("[data-tool]").forEach(button => {
-  button.onclick = () => {
-    const tool = button.dataset.tool;
-    canvas.isDrawingMode = tool === "draw";
+    button.onclick = () => {
+        const tool = button.dataset.tool;
 
-    if (tool === "text") addText();
-    if (tool === "rect") addRect();
+        canvas.isDrawingMode = true;
 
-    document.querySelectorAll("[data-tool]")
-      .forEach(b => b.classList.remove("active"));
-    button.classList.add("active");
-  };
+        if (tool === "pencil") {
+            canvas.freeDrawingBrush = pencilBrush;
+        }
+
+        if (tool === "spray") {
+            canvas.freeDrawingBrush = sprayBrush;
+        }
+
+        if (tool === "text") {
+            canvas.isDrawingMode = false;
+            addText();
+        }
+
+        if (tool === "rect") {
+            canvas.isDrawingMode = false;
+            addRect();
+        }
+
+        document.querySelectorAll("[data-tool]")
+            .forEach(b => b.classList.remove("active"));
+
+        button.classList.add("active");
+    };
 });
+
+
+
 
 document.querySelector("#image").onclick = () =>
   document.querySelector("#upload").click();
@@ -624,8 +651,7 @@ document.addEventListener("keydown", e => {
   }
 });
 
-canvas.freeDrawingBrush.width = 2;
-canvas.freeDrawingBrush.color = "#B9A3D6";
+
 
 document.body.classList.toggle(
     "preview",
