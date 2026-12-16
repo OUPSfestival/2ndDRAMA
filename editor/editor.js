@@ -415,7 +415,7 @@ function addText() {
   const text = new fabric.IText("NEW TEXT", {
     left: 100, top: 100,
     fontSize: 32,
-    fill: "#111111",
+    fill: "#dddddd",
     fontFamily: "Arial"
   });
   canvas.add(text);
@@ -621,7 +621,7 @@ document.addEventListener("keydown", e => {
 });
 
 canvas.freeDrawingBrush.width = 2;
-canvas.freeDrawingBrush.color = "#111111";
+canvas.freeDrawingBrush.color = "#B9A3D6";
 
 document.body.classList.toggle(
     "preview",
