@@ -269,14 +269,17 @@ const loadTask = canvasLoadQueue.catch(() => {}).then(async () => {
 
         startGifAnimation();
 
-    const canEdit = !isPreview && !!artistAccessToken;
+
+
+
+const canEdit = !isPreview && !!artistAccessToken;
 
 canvas.selection = canEdit;
-canvas.skipTargetFind = false;
+canvas.skipTargetFind = !canEdit;
 
 canvas.forEachObject(obj => {
     obj.selectable = canEdit;
-    obj.evented = true;
+    obj.evented = canEdit;
 
     obj.lockMovementX = !canEdit;
     obj.lockMovementY = !canEdit;
@@ -284,6 +287,7 @@ canvas.forEachObject(obj => {
     obj.lockScalingX = !canEdit;
     obj.lockScalingY = !canEdit;
 });
+
 
 canvas.renderAll();
 
