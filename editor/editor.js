@@ -853,8 +853,9 @@ document.querySelector("#linkButton").addEventListener("click", () => {
 
     // Apply link and underline to selected characters
     obj.setSelectionStyles({
-        link: validUrl,
-        underline: true
+    link: validUrl,
+    underline: true,
+    fill: "#A678E2",
     }, start, end);
 
     obj.dirty = true;
