@@ -536,13 +536,6 @@ document.querySelector("#colourButton").onclick = () => {
 document.querySelector("#colour").oninput = e => {
     const colour = e.target.value;
 
-    // Update pencil
-    pencilBrush.color = colour;
-
-    // Update spray
-    sprayBrush.color = colour;
-    sprayBrush.color = new fabric.Color(colour).toRgba();
-
     const obj = canvas.getActiveObject();
 
     if (!obj) return;
@@ -557,6 +550,14 @@ document.querySelector("#colour").oninput = e => {
     } else if (obj.type === "path" || obj.type === "line") {
 
         obj.set("stroke", colour);
+
+    } else if (obj.type === "group") {
+
+        // Recolour all particles in a spray stroke
+        obj.getObjects().forEach(child => {
+            child.set("fill", colour);
+            child.set("stroke", colour);
+        });
 
     } else {
 
