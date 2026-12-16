@@ -206,11 +206,12 @@ document.querySelector("#toolbar").style.display =
 
 // Canvas interaction
 canvas.selection = !isPreview && hasAccess;
-canvas.skipTargetFind = isPreview || !hasAccess;
+canvas.skipTargetFind = false;
+
+
 
 canvas.isDrawingMode = false;
 canvas.discardActiveObject();
-
 
 
 
@@ -290,18 +291,27 @@ const loadTask = canvasLoadQueue.catch(() => {}).then(async () => {
 const canEdit = !isPreview && !!artistAccessToken;
 
 canvas.selection = canEdit;
-canvas.skipTargetFind = !canEdit;
+
+// IMPORTANT: Always detect objects, including in preview
+canvas.skipTargetFind = false;
 
 canvas.forEachObject(obj => {
-    obj.selectable = canEdit;
-    obj.evented = canEdit;
+    // Allow clicks to be detected
+    obj.evented = true;
 
+    // Only allow selection when editing
+    obj.selectable = canEdit;
+
+    // Prevent transformations in preview
     obj.lockMovementX = !canEdit;
     obj.lockMovementY = !canEdit;
     obj.lockRotation = !canEdit;
     obj.lockScalingX = !canEdit;
     obj.lockScalingY = !canEdit;
 });
+
+
+
 
 
 canvas.renderAll();
