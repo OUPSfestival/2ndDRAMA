@@ -536,11 +536,15 @@ document.querySelector("#colourButton").onclick = () => {
 document.querySelector("#colour").oninput = e => {
     const colour = e.target.value;
 
-    // Update both drawing brushes
+    // Update pencil
     pencilBrush.color = colour;
+
+    // Update spray
     sprayBrush.color = colour;
+    sprayBrush.color = new fabric.Color(colour).toRgba();
 
     const obj = canvas.getActiveObject();
+
     if (!obj) return;
 
     if (obj.type === "i-text" &&
