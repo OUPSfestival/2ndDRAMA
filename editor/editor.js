@@ -448,23 +448,38 @@ document.querySelectorAll("[data-tool]").forEach(button => {
     button.onclick = () => {
         const tool = button.dataset.tool;
 
-        canvas.isDrawingMode = true;
+        // SELECT
+        if (tool === "select") {
+            canvas.isDrawingMode = false;
+            canvas.selection = true;
+            canvas.skipTargetFind = false;
+        }
 
+        // PENCIL
         if (tool === "pencil") {
+            canvas.selection = false;
+            canvas.isDrawingMode = true;
             canvas.freeDrawingBrush = pencilBrush;
         }
 
+        // SPRAY
         if (tool === "spray") {
+            canvas.selection = false;
+            canvas.isDrawingMode = true;
             canvas.freeDrawingBrush = sprayBrush;
         }
 
+        // TEXT
         if (tool === "text") {
             canvas.isDrawingMode = false;
+            canvas.selection = true;
             addText();
         }
 
+        // RECTANGLE
         if (tool === "rect") {
             canvas.isDrawingMode = false;
+            canvas.selection = true;
             addRect();
         }
 
@@ -519,22 +534,37 @@ document.querySelector("#colourButton").onclick = () => {
 
 
 document.querySelector("#colour").oninput = e => {
+    const colour = e.target.value;
+
+    // Update both drawing brushes
+    pencilBrush.color = colour;
+    sprayBrush.color = colour;
+
     const obj = canvas.getActiveObject();
     if (!obj) return;
 
-    if (obj.type === "i-text" && obj.selectionStart !== obj.selectionEnd) {
+    if (obj.type === "i-text" &&
+        obj.selectionStart !== obj.selectionEnd) {
+
         obj.setSelectionStyles({
-            fill: e.target.value
+            fill: colour
         });
+
     } else if (obj.type === "path" || obj.type === "line") {
-        obj.set("stroke", e.target.value);
+
+        obj.set("stroke", colour);
+
     } else {
-        obj.set("fill", e.target.value);
+
+        obj.set("fill", colour);
     }
 
     canvas.renderAll();
     snapshot();
 };
+
+
+
 
 // FONT SIZE DROPDOWN
 const sizeInput = document.querySelector("#fontSize");
@@ -600,7 +630,7 @@ function restore(data) {
   canvas.loadFromJSON(JSON.parse(data), () => {
     restoring = false;
     canvas.renderAll();
-    current.data = canvas.toJSON();
+    current.data = canvas.toJSON(["link"]);
     save();
   });
 }
