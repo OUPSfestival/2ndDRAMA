@@ -855,7 +855,7 @@ document.querySelector("#linkButton").addEventListener("click", () => {
     obj.setSelectionStyles({
     link: validUrl,
     underline: true,
-    fill: "#A678E2",
+    fill: "#90f97b",
     }, start, end);
 
     obj.dirty = true;
