@@ -42,14 +42,11 @@ const canvas = new fabric.Canvas("canvas", {
 });
 
 // Enable saving custom link properties
-fabric.Object.prototype.toObject = (function (toObject) {
+fabric.Text.prototype.toObject = (function (toObject) {
     return function (propertiesToInclude) {
-        return toObject.call(this, [
-            ...(propertiesToInclude || []),
-            "link"
-        ]);
+        return toObject.call(this, propertiesToInclude);
     };
-})(fabric.Object.prototype.toObject);
+})(fabric.Text.prototype.toObject);
 
 
 let gifAnimation;
@@ -792,8 +789,9 @@ document.querySelector("#linkButton").addEventListener("click", () => {
 
 
 
+
 // OPEN LINK IN PREVIEW
-canvas.on("mouse:up", opt => {
+canvas.on("mouse:up", function(opt) {
 
     if (!document.body.classList.contains("preview")) return;
 
@@ -803,26 +801,24 @@ canvas.on("mouse:up", opt => {
 
     const pointer = canvas.getPointer(opt.e);
 
-    const localPointer = obj.toLocalPoint(
+    const localPoint = obj.toLocalPoint(
         new fabric.Point(pointer.x, pointer.y),
         "left",
         "top"
     );
 
-    const index = obj.getIndexFromPoint(
-        localPointer.x,
-        localPointer.y
-    );
+    const index = obj.getSelectionStartFromPointer(opt.e);
 
     const styles = obj.getSelectionStyles(index, index + 1);
 
-    const url = styles[0]?.link;
+    const url = styles[0] && styles[0].link;
 
     if (!url) return;
 
     window.open(url, "_blank", "noopener,noreferrer");
 
 });
+
 
 
 
