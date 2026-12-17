@@ -506,23 +506,27 @@ body.preview #status {
         display: block;
     }
 
-    #canvasScroll {
-        overflow: auto !important;
-        display: block !important;
-        touch-action: pan-x pan-y pinch-zoom;
-        -webkit-overflow-scrolling: touch;
-    }
+   /* CANVAS - MOBILE */
 
-    .canvas-container {
-        transform: none !important;
-        flex-shrink: 0;
-    }
+#canvasScroll {
+    overflow: auto !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: flex-start;
+    width: 100%;
+}
 
-    #canvas {
-        max-width: none !important;
-    }
+.canvas-container {
+    width: 80%;
+    flex-shrink: 0;
+    transform: none !important;
+}
 
-
+#canvas {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto;
+}
 
 
 }
